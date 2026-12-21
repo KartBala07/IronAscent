@@ -32,6 +32,7 @@ import {assemblyDuration,latches} from './assembly.js'
 import {prepare19} from './assets19.js'
 import {hangar} from './hangar.js'
 import {createCrowd} from './pedestrians.js'
+import {createCrime} from './crime37.js'
 const V=T.Vector3,clamp=T.MathUtils.clamp,by=id=>document.getElementById(id)
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k))
 const up=new V(0,1,0),down=new V(0,-1,0)
@@ -101,6 +102,7 @@ async function launch(){
  const padLaunch='Left stick ↑ + RB   /   Lean and launch',psLaunch=padLaunch.replace('RB','R1')
  const padJump='Take off with A, then LB + LT',psJump='Take off with ✕, then L1 + L2'
  let touch,carrier,deckFight,invasion,encounterVisible=false
+ let crime=null,openWorld=false,civilianRamCD=0
  const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Push the stick fully forward to launch':'Tap Lift, then Moves'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
  let practiceStart=false,padOpen=true,nextPadCheck=0
  let brace=0,braceTimer=0,preload=0,lastGust=-20
@@ -114,16 +116,28 @@ async function launch(){
    recharge:inc=>{power=Math.min(1,power+inc)}})
  const externalFight=()=>!!(deckFight?.active||invasion?.active&&!invasion.won)
  const actions=pilotActions({externalFight,externalRay:(...args)=>deckFight?.ray(...args),
-  externalTarget:(...args)=>invasion?.target(...args),scene,camera,fx,land,trace,sound,notify,alarm:scene.userData.alarm,interceptHit:gear.intercept,
+  externalTarget:(...args)=>invasion?.target(...args),threat:()=>!!crime?.active,scene,camera,fx,land,trace,sound,notify,alarm:scene.userData.alarm,interceptHit:gear.intercept,
   city,hero,pos,vel,heading,lateral,eye,pressed,breakAt,debris,
   rebound:()=>flying&&!diving&&aero.spring(pos,vel,direction(yaw,0),true),
    kick:(amount,light,hold=0)=>{shake=Math.max(shake,amount);glare=Math.max(glare,light);stutter=Math.max(stutter,hold)},
   knocked:()=>{
-    by('retry').firstElementChild.textContent=invasion.active?'Retry invasion':actions.incidents.active?'Retry patrol':'Retry encounter'
+    by('retry').firstElementChild.textContent=invasion.active?'Retry invasion':openWorld?'Retry open world':actions.incidents.active?'Retry patrol':'Retry encounter'
     document.body.classList.add('knocked');gear.clear();clearKeys()
     flying=false;landed=true;diving=false;vel.setScalar(0)
     if(document.pointerLockElement===canvas)document.exitPointerLock()
   }})
+ crime=createCrime({scene,land,trace,fx,sound,notify,alarm:scene.userData.alarm,hurt:(n,d)=>actions.hurt(n,d),dead:()=>actions.dead})
+ // Every world-space attack, blast and collapse passes through here for
+ // civilians and police before the building damage is applied.
+ function civilianAttack(point,radius,damage,dir,type='blast'){
+   if(mode!=='play'||!crime||pier.riding||actions.dead)return
+   const res=crowd.strike(point,radius,damage,dir,type)
+   if(res.hurt)crime.report('assault',res.hurt)
+   if(res.killed)crime.report('homicide',res.killed)
+   const cop=crime.strike(point,radius,damage,dir,type)
+   if(cop.hit)crime.report('cop',cop.hit)
+   if(cop.killed)crime.report('copKill',cop.killed)
+ }
  const stats=createStats({pos,vel,city,actions,blocks,enabled:!stepping,click:()=>sound.click()})
  const acro=flightMoves(sound)
  let boostLift=0,flightAngle=0,roofTone=0
@@ -277,13 +291,19 @@ async function launch(){
    boom:(p,n,s)=>debris.hit(p,n,s),cue:name=>sound.combat(name)})
  function breakAt(p,r,d,continuous=false,source='',contact=null){
    alarm(p,27+r)
+   // People, officers and city damage share the same blast footprint.
+   if(!continuous||source!=='carrier')civilianAttack(p,r,30+r*4.2,d,source==='invasion'?'beam':'blast')
    const extra=(source==='carrier'?0:carrier.damage(p,r,d))+
      (source==='invasion'||!invasion.active?0:invasion.damage(p,r,d,contact))+
      (deckFight.active?deckFight.damage(p,r,d):0)
    const objects=works30.damage(p,r)+city.damage(p,r,d)+port.damage(p,r,d)+pier.damage(p,r)
    const surface=(objects>0&&r<8&&p.y>.08)?0:land.damage(p,r)
    const n=blocks.damage(p,r,d,null,continuous)+objects+surface
-   if(n){hitCount+=n;view.shadow()}
+   if(n){
+     hitCount+=n;view.shadow()
+     // Razing a district brings heat independently of bystander injuries.
+     crime?.report('building',n)
+   }
    return n+extra
  }
  function clearMotion(){
@@ -303,6 +323,7 @@ async function launch(){
    encounterVisible=false;document.body.classList.remove('encounter33')
    stats.flush()
    projectiles.clear();actions.reset();gear.clear(true);clearMotion()
+   crime?.reset();civilianRamCD=0
    power=1;lockedOut=false;shotDelay=shockCD=ruptureCD=0;rupture=null
    if(jump){
      if(invade){
@@ -371,6 +392,7 @@ async function launch(){
  }
  function play(route=false,renew=false,patrol=false,practice=false,invade=invasion.active){
    if(mode==='boot')return
+   const wasHome=mode==='home'
    manual.hide()
    sound.init();sound.click()
    clearKeys()
@@ -390,6 +412,8 @@ async function launch(){
    else if(mode==='home'&&!renew)startFreeFlight()
    if(mode==='home')setLighting(lighting)
    mode='play';document.body.dataset.mode=mode;stats.anchor()
+   document.body.classList.toggle('openworld',openWorld)
+   if(openWorld&&wasHome)notify('Open world   /   Gangs, cops & chaos live in the city',2.7)
    if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
    if(!actions.dead)requestLock()
  }
@@ -409,8 +433,10 @@ async function launch(){
  }
  function menu(){
    if(pier.riding)leaveRide()
+   openWorld=false
    clearKeys();course.clear();actions.clear();reset(false)
    mode='home';document.body.dataset.mode=mode
+   crime?.setActive(false);document.body.classList.remove('openworld','threat')
    manual.hide()
    by('start').firstElementChild.textContent='Free flight'
    by('start').querySelector('small').textContent='Explore the city'
@@ -442,9 +468,10 @@ async function launch(){
    by('sound').title=enabled?'Mute sound [M]':'Enable sound [M]'
    by('waves').setAttribute('d',enabled?'M15 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6')
  }
- by('start').onclick=()=>play()
- by('pier').onclick=()=>{if(mode==='home'){play();visitPier()}}
- function freeRoam(){return !actions.dead&&!course.active&&!actions.incidents.active&&!invasion.active}
+ by('start').onclick=()=>{if(mode==='home')openWorld=false;play()}
+ by('openworld').onclick=()=>{if(mode!=='home')return;openWorld=true;play(false,false,true)}
+ by('pier').onclick=()=>{if(mode==='home'){openWorld=false;play();visitPier()}}
+ function freeRoam(){return !actions.dead&&!course.active&&!(actions.incidents.active&&!openWorld)&&!invasion.active}
  function visitMeridian(){
    if(carrier.falling||carrier.wrecked||actions.dead)return notify('Skyport down   /   Restore city',1.8)
    if(actions.busy||rupture)return notify('Finish your move first',1.2)
@@ -457,8 +484,8 @@ async function launch(){
    if(lighting==null)view.sunset(false)
    if(course.active)course.update(0,eye(),camera)
  }
- by('meridian').onclick=()=>{play();visitMeridian()}
- by('invasion').onclick=()=>play(false,true,false,false,true)
+ by('meridian').onclick=()=>{if(mode==='home')openWorld=false;play();visitMeridian()}
+ by('invasion').onclick=()=>{if(mode==='home')openWorld=false;play(false,true,false,false,true)}
  function visitPier(){
    if(!freeRoam())return notify('Northstar Pier   /   Switch to Free flight',2.1)
    if(actions.busy||rupture)return notify('Finish your move first',1.2)
@@ -494,9 +521,9 @@ async function launch(){
    camDist=4;offset=.48;pitch=.1
    rideInfo();stats.anchor();sound.click();view.shadow()
  }
- by('patrol').onclick=()=>play(false,false,true)
+ by('patrol').onclick=()=>{if(mode==='home')openWorld=false;play(false,false,true)}
  by('retry').onclick=()=>play(false,true)
- by('course').onclick=()=>{if(course.active){course.clear();play()}else play(true)}
+ by('course').onclick=()=>{if(course.active){course.clear();play()}else{if(mode==='home')openWorld=false;play(true)}}
  by('restart').onclick=()=>play(false,true)
  by('next').onclick=()=>setSuit(suit+1);by('prev').onclick=()=>setSuit(suit-1)
  by('hangar').onclick=menu
@@ -1181,9 +1208,30 @@ async function launch(){
    // Keep the exact picked point on thin grazing surfaces even if the second
    // (wrist) ray rounds past it. Real cover in front of the wrist still wins.
    if(sight?.unit&&!hit)hit=sight
-   const target=hit?.point??end
+   // Civilians and officers stand between the palm and the wall. A direct hit
+   // bypasses the rubble path so a tight beam stops on bodies, not concrete.
+   let person=null
+   if(!hit?.enemy&&mode==='play'&&crime){
+     const reach=hit?.distance??a.distanceTo(end)+.5
+     // Test the wrist trajectory and the camera view ray. Close targets sit
+     // under the reticle even when palm parallax would otherwise miss them.
+     const vd=camera.getWorldDirection(new V())
+     const vhit=trace(camera.position,vd,reach,0,true)
+     const vre=vhit?.distance??reach
+     const candidates=[
+       {kind:'ped',hit:crowd.ray(a,d,reach,.075)},
+       {kind:'cop',hit:crime.ray(a,d,reach,.05)},
+       {kind:'ped',hit:crowd.ray(camera.position,vd,vre,.075)},
+       {kind:'cop',hit:crime.ray(camera.position,vd,vre,.05)}
+     ].filter(c=>c.hit)
+     if(candidates.length){
+       candidates.sort((x,y)=>x.hit.point.distanceToSquared(camera.position)-y.hit.point.distanceToSquared(camera.position))
+       person=candidates[0]
+     }
+   }
+   const target=person?person.hit.point:hit?.point??end
    if(laser)fx.laserTo(target)
-   else if(rotary)projectiles.volley(a,target,hit?.normal,kit.color,!!hit,emitter)
+   else if(rotary)projectiles.volley(a,target,person?person.hit.normal:hit?.normal,kit.color,!!(hit||person),emitter)
    else fx.shot(a,target,false)
    if(shotDelay>0)return
    hand++
@@ -1194,7 +1242,22 @@ async function launch(){
      sound.combat('cascade')
      fx.flash(a,kit.color,.54,.069)
    }else sound.shot(laser,(hand-1)%2,a.distanceTo(target))
-   if(hit?.enemy){
+   if(person){
+     const dmg=(rotary?10:twin?38:laser?22:34)*kit.damage
+     const type=laser?'beam':'pulse'
+     if(person.kind==='ped'){
+       const res=crowd.strike(target,person.hit.person?.scale?1.05:.72,dmg,d,type)
+       if(res.hurt)crime.report('assault',res.hurt)
+       if(res.killed)crime.report('homicide',res.killed)
+     }else{
+       const res=crime.strike(target,.42,dmg,d,type)
+       if(res.hit)crime.report('cop',res.hit)
+       if(res.killed)crime.report('copKill',res.killed)
+     }
+     fx.hit(target,person.hit.normal,laser?.66:.9,laser);fx.flash(target,kit.color,1.05,.072);sound.combat('hit')
+     if(person.kind==='cop')sound.impact()
+     shake=Math.max(shake,laser?.011:.046)
+   }else if(hit?.enemy){
      actions.incidents.damage(hit.enemy,(rotary?9:twin?50:laser?12:25)*kit.damage,d,laser?'beam':'pulse',target)
      fx.hit(target,hit.normal,.24);fx.flash(target,kit.color,1.05,.072);sound.combat('hit')
      shake=Math.max(shake,laser?.009:.044)
@@ -1338,7 +1401,26 @@ async function launch(){
      }
      port.update(dt,pos,vel,flying,!flying&&landed)
      port.separate(pos,vel)
-     scene.userData.classicFlight=mode==='play'&&!invasion.active&&!course.active&&!actions.incidents.active
+     // Open-world police: heat cools when unseen; units spawn, orbit and fire.
+     if(mode==='play'){
+       crime.setActive(!invasion.active&&!pier.riding&&!actions.dead)
+       if(crime.enabled)crime.update(dt,pos,vel)
+       document.body.classList.toggle('threat',!!crime.active&&!actions.incidents.active)
+       civilianRamCD-=dt
+       if(crime.enabled&&!actions.dead&&civilianRamCD<=0&&vel.lengthSq()>72&&pos.y<land.ground(pos.x,pos.z)+3.2){
+         const fast=vel.length(),dir=vel.clone().normalize()
+         const res=crowd.ram(pos,.42+.02*fast,min(95,(fast-6)*4.4),dir)
+         if(res.hurt||res.killed){
+           civilianRamCD=.11
+           if(res.hurt)crime.report('assault',res.hurt)
+           if(res.killed)crime.report('homicide',res.killed)
+         }
+         const cop=crime.strike(pos,.8+.022*fast,min(130,(fast-6)*5.2),dir,'ram')
+         if(cop.hit){civilianRamCD=.11;crime.report('cop',cop.hit)}
+         if(cop.killed)crime.report('copKill',cop.killed)
+       }
+     }
+     scene.userData.classicFlight=mode==='play'&&!invasion.active&&!course.active&&!(actions.incidents.active&&!openWorld)
      pose(dt);cameraFrame(dt)
      if(mode==='play'){
        actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);hud(dt);rideInfo()
@@ -1357,12 +1439,13 @@ async function launch(){
      stats.update(dt,flying,landed,port.carry)
      debris.update(dt,camera)
      sound.update(flying,vel.length(),boost,mode==='play',{spill:works30.flood.open?Math.max(0,1-Math.hypot(pos.x-858,pos.z+1116)/260):0,laser:rmb&&suit!==26&&actions.canFire,pulse:lmb&&!rmb&&actions.canFire,flame:actions.state.action==='flame',stride:hero.stridePhase,drift:aero.drift,dive:+diving,roll:aero.roll,turn,grounded:landed,suit,altitude:pos.y,action:actions.state.action,vertical:vel.y,charge:Math.max(deckLoad,Math.min(1,preload/.105)),cover:roofTone,glide:wingCarry,runway:launchAssist&&pressed('ShiftLeft','ShiftRight')&&pressed('KeyW')})
+     sound.siren?.(mode==='play'&&crime.enabled&&!invasion.active?crime.level:0)
      view.render(time,pos,Math.min(1,vel.length()/110),turn,vel)
    }
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,crime,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }

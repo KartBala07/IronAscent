@@ -13,6 +13,7 @@ The game uses native ES modules and Three.js. The version suffix in a file name 
 | [carrier33.js](../src/carrier33.js) · [altitude36.js](../src/altitude36.js) | Meridian, altitude and collision rules |
 | [touch33.js](../src/touch33.js) · [gamepad32.js](../src/gamepad32.js) | Touch and controller input |
 | [pedestrians.js](../src/pedestrians.js) · [mind37.js](../src/mind37.js) | Street crowd, per-person recurrent neural controller and acts |
+| [crime37.js](../src/crime37.js) | Wanted heat, open-world gangs, police units and pursuit |
 | [build.mjs](../scripts/build.mjs) · [embed19.mjs](../scripts/embed19.mjs) | Bundle JavaScript, embed [models](../models/README.md), fonts, textures and notices |
 
 For the reasoning behind these systems and ways to reuse them, see [Design decisions](DECISIONS.md).
@@ -62,6 +63,10 @@ The supported suite is listed in [scripts/test.mjs](../scripts/test.mjs). Other 
 For a static host, copy just `dist/IronAscent.html` to `index.html`. The game runs without the optional trailer. Keep `test/diagnostics.html` local. It exposes testing controls.
 
 The [font helper](../scripts/fonts.mjs) reads the installed WOFF2 files. The game, Motion Lab and the [trailer player](../cloudflare/player.mjs) embed those fonts and their licenses during assembly. Keep the HTML templates free of font binaries. Edit [lab.css](../src/lab.css) and [trailer.css](../cloudflare/trailer.css) for their respective styles.
+
+### Open world and crime layer
+
+`#openworld` on the home screen enters the free-roam city with the existing street gangs active as villains. `crowd.strike()` / `crowd.down()` in `pedestrians.js` apply damage to residents (each carrying `hp`, `maxhp`, a topple pose and a frozen dead state), break their chats and leave the rest of the crowd simulation running. `main.js` reports hits to the `crime37.js` heat model: hurting or killing residents raises assault/homicide heat, and destroyed buildings report through the same `report('building', …)` pathway. Heat maps to wanted stars through `STAR=[.7,1.9,3.4,5.0,7.0]`; at higher stars `crime.update()` spawns out-of-sight cruisers, drones and a gunship that chase, steer around obstacles, fire with spread/lead and take damage from the same blast and pulse paths (`crime.ray`, `crime.damage`). Losing line of sight cools heat and drives units to withdraw. `test/world37.mjs` checks the damage/heat model, and `test/openworld37.mjs` checks open-world launch, live pulse fire, wanted HUD, police pursuit/shots, destroyable officers, building-raze heat and escape/menu reset in Chromium.
 
 The release folder `dist/` also contains the PWA shell (`manifest.webmanifest`, `sw.js`, `icons/`) copied from [site](../site/), so any static host — including the `gh-pages` branch used for GitHub Pages — can serve the game as an installable, offline-capable app. The service worker precaches the single HTML document plus the shell and serves navigations network-first with a cached fallback. `test/pwa37.mjs` verifies installability, the cached shell, touch controls at phone size and an offline relaunch.
 

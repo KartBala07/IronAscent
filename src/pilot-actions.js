@@ -8,7 +8,7 @@ const duration={idle:1,pulse:.244,punch:.365,cross:.435,kick:.58,uppercut:.593,p
 const combo=['punch','cross','kick','uppercut']
 const names={somersault:'Jet rebound',sweep:'Solar sweep',chest:'Core burst',salvo:'Salvo',flame:'Fire jets',dodge:'Evade',backroll:'Back roll',parry:'Riposte',lift:'Lift',carry:'Carry',throw:'Throw',airdrop:'Air drop',block:'Guard',hurt:'Hit',uppercut:'Uppercut',cross:'Cross',punch:'Jab',kick:'Kick',ko:'Offline'}
 const moveSkills=['chest','salvo','flame','sweep']
-export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city,hero,pos,vel,heading,lateral,eye,pressed,breakAt,debris,kick,knocked,rebound,interceptHit,externalFight,externalRay,externalTarget}){
+export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city,hero,pos,vel,heading,lateral,eye,pressed,breakAt,debris,kick,knocked,rebound,interceptHit,externalFight,externalRay,externalTarget,threat}){
  const evadeDir=new V()
  let hp=100,elapsed=0,phase=0,action='idle',stance=0,dodgeSide=1,chain=0,chainLife=0,invuln=0,parry=0
  let age=0,attackDelivered=false,clears=0,target=null,focused=false,queued=false,bruised=0,comboBonus=0
@@ -70,7 +70,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
    grace=1.05
  }
  function hurt(amount,dir){
-   if(!(incidents.active||externalFight?.())||hp<=0||invuln>0||grace>0||action==='dodge'&&phase<.82||action==='backroll'&&phase>.071&&phase<.718)return 0
+   if(!(incidents.active||externalFight?.()||threat?.())||hp<=0||invuln>0||grace>0||action==='dodge'&&phase<.82||action==='backroll'&&phase>.071&&phase<.718)return 0
    if(interceptHit?.(dir)){invuln=.17;return 0}
    const front=!dir||dir.dot(heading)<.28
    if(pressed('KeyK')&&front&&!carrying){

@@ -39,6 +39,7 @@
  <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3 21h18M5 17v-6m7 6V3m7 14V7" stroke-width="2.4"/></symbol>
  <symbol id="i-run" viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m5 10 3-3 5 .8 3 4H21M13 8l-3.5 6L16 17v5M9 15l-2 4H2"/></symbol>
+ <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.1 3 3.1 15 0 18M12 3c-3.1 3-3.1 15 0 18"/></symbol>
 </defs></svg>
 <div id="vignette"></div><div id="flash"></div>
 <main id="menu">
@@ -71,6 +72,7 @@
   <h2 class="paused">Paused</h2>
   <div class="actions">
    <button id="start" disabled><span>Starting systems</span><small>Explore the city</small><i><svg aria-hidden="true"><use href="#i-flight"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="openworld"><span>Open world</span><small>Gangs, cops &amp; chaos</small><i><svg aria-hidden="true"><use href="#i-world"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
    <button id="patrol"><span>City patrol</span><small>Fight street gangs</small><i><svg aria-hidden="true"><use href="#i-badge"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
    <button id="invasion"><span>Invasion</span><small>Close the rift</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 20a9.5 9.5 0 1 1 10 0M5 12a7 7 0 1 1 14 0M12 9v13m-4-7 4-6 4 6"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
    <button id="course"><span>Gate run</span><small>Race the clock</small><i><svg aria-hidden="true"><use href="#i-gate"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -105,6 +107,7 @@
 </main>
 <div id="ride" hidden><span id="rideChoice" hidden><kbd>Y</kbd> Next ride</span><kbd>Enter</kbd><span></span></div>
 <div id="hud">
+ <div id="wanted" hidden aria-label="Wanted level"><span class="label">Wanted</span><span class="stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span></div>
  <div class="suitinfo"><svg aria-hidden="true"><use href="#i-wing"/></svg><span id="suitHud"></span><small id="stance"></small></div>
  <div id="race"></div><div id="marker"></div>
  <div id="reticle"><i></i></div>

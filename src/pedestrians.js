@@ -75,6 +75,8 @@ function population() {
     // and route position, not from the shared random stream, so the rest of
     // the population keeps its looks and haunts.
     p.mind=createBrain(mindSeed(++serial,(s*8191)|0))
+    // Sturdier builds take one more hit; fixed per resident so resets match.
+    p.maxhp=30+20*(p.look%1)+(style===4?14:0)
     if(block.park){
       p.vista=block.seats===2?(s<block.half?-.78:.78):.22*sin(p.look)
       p.pace*=.77
@@ -133,6 +135,7 @@ function start(block,p) {
   p.panic=0;p.alert=0;p.run=0;p.turn=0;p.avoid=0;p.evac=0
   p.flinch=2;p.impact=0;p.side=1;p.escape=p.dir
   p.phone=0;p.point=0;p.stance=0
+  p.hp=p.maxhp??40;p.dead=false;p.deadAge=0;p.fallPitch=0;p.fallRoll=0;p.hurtCD=0
   armMind(p.mind||=createBrain(mindSeed(1,(p.start*8191)|0)),p)
   sample(block,p.s,p.lane,p);p.yaw=p.tangent+(p.spectator?p.vista-PI*.5:p.dir<0?PI:0)
 }
@@ -188,6 +191,14 @@ function advance(block,p,dt,time,ground,player,map,playerSpeed=0) {
       p.panic=p.duration
     }
   }
+  if(p.dead){
+    // Collapsed residents leave the simulation but stay in the instance
+    // buffers, lying where they fell until the city is reset.
+    p.deadAge+=dt;p.speed=0;p.run=0;p.panic=0;p.alert=0;p.turn=0;p.gesture=0
+    p.attention=0;p.liftLook=0;p.phone=0;p.point=0;p.stance=0
+    return
+  }
+  if(p.hurtCD>0)p.hurtCD=max(0,p.hurtCD-dt)
   const wasPanic=p.panic>0
   p.panic=max(0,p.panic-dt);p.turn=max(0,p.turn-dt)
   if(wasPanic&&p.panic===0)m.shaken=1
@@ -210,7 +221,7 @@ function advance(block,p,dt,time,ground,player,map,playerSpeed=0) {
     }
     room=p.interval-p.dir*p.offset
   }else for(const other of block.people){
-    if(other===p||other.spectator)continue
+    if(other===p||other.spectator||other.dead)continue
     const raw=(other.s-p.s)*p.dir
     if(raw>3.9&&raw<length-1.08||raw< -1.08&&raw>3.9-length)continue
     const gap=raw<0?raw+length:raw
@@ -245,7 +256,7 @@ function advance(block,p,dt,time,ground,player,map,playerSpeed=0) {
   // End a conversation when either person is alarmed or walks away.
   if(m.mode===2&&m.partner){
     const q=m.partner,qx=q.x-p.x,qz=q.z-p.z
-    if(q.panic||q.alert||q.mind.partner!==p||qx*qx+qz*qz>4.4){
+    if(q.dead||q.panic||q.alert||q.mind.partner!==p||qx*qx+qz*qz>4.4){
       m.partner=null;m.partnerOk=false
       if(q.mind.partner===p){
         q.mind.partner=null;q.mind.partnerOk=false
@@ -262,7 +273,7 @@ function advance(block,p,dt,time,ground,player,map,playerSpeed=0) {
       // Find the nearest free neighbour on the same stretch of pavement.
       let best=null,bd=2.9
       for(const q of block.people){
-        if(q===p||q.spectator||q.panic||q.alert||q.flinch<1.4||q.mind.partner||q.mind.mode===1||q.mind.mode===3)continue
+        if(q===p||q.spectator||q.dead||q.panic||q.alert||q.flinch<1.4||q.mind.partner||q.mind.mode===1||q.mind.mode===3)continue
         const qx=q.x-p.x,qz=q.z-p.z,q2=qx*qx+qz*qz
         if(q2<bd*bd&&abs(q.lane-p.lane)<1.25){bd=sqrt(q2);best=q}
       }
@@ -484,8 +495,11 @@ function figures(scene) {
     const nod=-bend*.66+.018*sin(timeLook)+.268*recoil+.087*shield+(p.liftLook||0)*(1-shield)+
       .33*phone+.012*tap
     const height=ground(x,z)
-    orient.setFromEuler(e.set(0,p.yaw,0))
-    root.compose(v.set(x,height,z),orient,sc.setScalar(p.scale))
+    // A downed resident topples from the feet over about four tenths of a
+    // second, then lies in the pose their fall direction chose.
+    const fallen=p.dead?min(1,p.deadAge/.42):0,fallEase=fallen*fallen*(3-2*fallen)
+    orient.setFromEuler(e.set((p.fallPitch||0)*fallEase,p.yaw,(p.fallRoll||0)*fallEase,'YXZ'))
+    root.compose(v.set(x,height+.026*fallEase,z),orient,sc.setScalar(p.scale))
     draw(contact,root,0xffffff,0,.026,0,.86,1,1.32)
     joint(trunk,root,sway,hip,0,bend,.19*wave+p.side*(.29*checkBack-.19*recoil),
       -.034*wave-.083*min(1,p.turn*5)+.185*p.side*recoil)
@@ -853,7 +867,7 @@ export function createCrowd(scene,city) {
     const asleep=missed>1.5
     for(let i=0;i<people.length;i++){
       const p=people[i]
-      if(p.spectator)continue
+      if(p.spectator||p.dead)continue
       let distance=missed*p.pace
       p.s=wrap(p.s+distance*p.dir,length)
       // During long absences analytic travel can catch a slower pedestrian.
@@ -886,6 +900,7 @@ export function createCrowd(scene,city) {
       if(abs(b.x-point.x)>radius+b.rx+1||abs(b.z-point.z)>radius+b.rz+1)continue
       wake(b,time)
       for(const p of b.people){
+        if(p.dead)continue
         const d2=(p.x-point.x)**2+(p.z-point.z)**2
         if(d2<=range2){
           warn(b,p,point,radius,sqrt(d2+y*y),city.walks)
@@ -908,6 +923,134 @@ export function createCrowd(scene,city) {
     }
     return count
   }
+  // --- Resident damage ------------------------------------------------------
+  // Collapse one person, face the fall along the blow and let go of any
+  // conversation. Mirrors the same pose reset for a clean restart.
+  function down(b,p,dir,damage){
+    p.hp=max(0,(p.hp??p.maxhp??40)-damage)
+    if(p.hp>0)return false
+    p.dead=true;p.deadAge=0;p.speed=0;p.run=0;p.panic=0;p.alert=0;p.turn=0
+    p.flinch=2;p.gesture=0;p.attention=0;p.liftLook=0;p.phone=0;p.point=0;p.stance=0;p.phoneFlag=0
+    const fx=sin(p.yaw),fz=cos(p.yaw)
+    const along=dir?dir.x*fx+dir.z*fz:0
+    // Topple in the push direction when the blow has one, otherwise backward.
+    p.fallPitch=(abs(along)>.25?Math.sign(along):-1)*PI*.5
+    p.fallRoll=(abs(along)>.25?0:((p.look*3.7)%1-.5))*.9
+    const m=p.mind
+    if(m){
+      const q=m.partner
+      if(q&&q.mind&&q.mind.partner===p){
+        q.mind.partner=null;q.mind.partnerOk=false
+        if(q.mind.mode===2){q.mind.mode=0;q.mind.timer=0;q.mind.cool=.8+2.2*fract(q.look);q.mind.chatT=q.mind.pauseT=0}
+      }
+      m.partner=null;m.partnerOk=false;m.mode=0;m.timer=0
+      m.glance=m.talk=m.drift=m.tempo=m.pause=m.phone=m.point=m.watch=m.chat=0
+      m.glanceT=m.talkT=m.driftT=m.tempoT=m.pauseT=m.phoneT=m.pointT=m.watchT=m.chatT=0
+    }
+    return true
+  }
+  function wound(b,p,point,radius,damage,dir,type){
+    let dmg=damage
+    if(type!=='pulse'&&type!=='beam'&&type!=='ram'&&type!=='melee'){
+      const g=city.ground(p.x,p.z)
+      const d=Math.hypot(p.x-point.x,p.z-point.z,(g+.98*p.scale)-point.y)
+      dmg*=1-.7*min(1,d/max(radius,.001))
+    }
+    if(dmg<1)return 0
+    p.hurtCD=1.05
+    if(down(b,p,dir,dmg))return 2
+    // Wounded survivors react through the existing flinch and evacuation with
+    // a shorter fuse than a distant alarm.
+    warn(b,p,point,max(18,radius),max(1,radius),city.walks)
+    p.alert=p.alert?min(p.alert,.05):.03
+    p.impact=max(p.impact,.52)
+    b.until=time+10
+    return 1
+  }
+  // Area damage for blasts, beams, melee arcs and falls.
+  function strike(point,radius,damage,dir=null,type='blast'){
+    let hurt=0,killed=0,hits=0
+    if(!(radius>0)||!(damage>0))return {hurt,killed,hits}
+    for(const b of blocks){
+      if(abs(b.x-point.x)>radius+46||abs(b.z-point.z)>radius+46)continue
+      wake(b,time)
+      for(const p of b.people){
+        if(p.dead)continue
+        const dx=p.x-point.x,dz=p.z-point.z
+        if(abs(dx)>radius+1.2||abs(dz)>radius+1.2)continue
+        const dy=city.ground(p.x,p.z)+.98*p.scale-point.y
+        if(Math.hypot(dx,dz,dy)>radius+.42)continue
+        hits++
+        const push=dir||(Math.hypot(dx,dz)>.05?new T.Vector3(dx,0,dz).normalize():null)
+        const out=wound(b,p,point,radius,damage,push,type)
+        if(out===2)killed++;else if(out===1)hurt++
+      }
+    }
+    if(hits){
+      // Pull nearby witnesses into the same flinch/escape wave.
+      alarm(point,Math.min(34,max(6,radius+5)))
+    }
+    return {hurt,killed,hits}
+  }
+  // Ray test against living bodies (chest, belly and head spheres). Only the
+  // blocks near the segment wake, so a long street shot still finds people.
+  function ray(origin,dir,maxDistance,r=.1){
+    let hit=null
+    const tested=new Set()
+    for(const b of blocks){
+      const ox=b.x-origin.x,oz=b.z-origin.z
+      const along=ox*dir.x+oz*dir.z
+      if(along<-maxDistance-50||along>maxDistance+50)continue
+      const lx=ox-dir.x*along,lz=oz-dir.z*along
+      if(lx*lx+lz*lz>(48+r)**2)continue
+      if(tested.has(b))continue
+      tested.add(b)
+      wake(b,time)
+      for(const p of b.people){
+        if(p.dead)continue
+        const g=city.ground(p.x,p.z),sc=p.scale
+        for(const [h,rad] of [[1.49*sc,.23*sc],[.98*sc,.33*sc],[.55*sc,.34*sc]]){
+          const cx=p.x-origin.x,cy=g+h-origin.y,cz=p.z-origin.z
+          const a=dir.x*cx+dir.y*cy+dir.z*cz
+          const d2=cx*cx+cy*cy+cz*cz
+          const rr=rad+r,disc=a*a-d2+rr*rr
+          if(disc<0||a<0)continue
+          const dist=max(0,a-sqrt(disc))
+          if(dist>maxDistance||hit&&dist>=hit.distance)continue
+          maxDistance=dist
+          const point=origin.clone().addScaledVector(dir,dist)
+          const normal=point.clone().sub(new T.Vector3(p.x,g+h,p.z))
+          if(normal.lengthSq()<1e-5)normal.copy(dir).negate();else normal.normalize()
+          hit={person:p,point,distance:dist,normal,ped:true}
+        }
+      }
+    }
+    return hit
+  }
+  // Fly-through collisions: at most one new person per call so a fast pass
+  // knocks people down along the path instead of deleting a whole group once.
+  function ram(point,radius,damage,dir){
+    let best=null,bd=radius+.38
+    for(const b of blocks){
+      if(abs(b.x-point.x)>bd+46||abs(b.z-point.z)>bd+46)continue
+      wake(b,time)
+      for(const p of b.people){
+        if(p.dead||p.hurtCD>0)continue
+        const g=city.ground(p.x,p.z)
+        if(point.y>g+2.35*p.scale||point.y<g-.5)continue
+        const d=Math.hypot(p.x-point.x,p.z-point.z)
+        if(d<bd){bd=d;best={b,p}}
+      }
+    }
+    if(!best)return {hurt:0,killed:0,hits:0}
+    const out=wound(best.b,best.p,point,radius,damage,dir,'ram')
+    if(out){
+      alarm(point,Math.min(20,radius+8))
+      return {hurt:out===1?1:0,killed:out===2?1:0,hits:1}
+    }
+    return {hurt:0,killed:0,hits:0}
+  }
+
   // Keep the entire crowd simulated. Only skip the expensive limb transforms
   // when the body and its reflections are all outside the current view.
   const frustum=new T.Frustum(),projection=new T.Matrix4(),body=new T.Sphere(new T.Vector3(),2.3)
@@ -933,7 +1076,7 @@ export function createCrowd(scene,city) {
       for(const p of b.people){
         if(!p.detour)continue
         for(const q of b.people){
-          if(p===q||abs(p.x-q.x)>.59||abs(p.z-q.z)>.59)continue
+          if(p===q||q.dead||abs(p.x-q.x)>.59||abs(p.z-q.z)>.59)continue
           const x=p.x-q.x,z=p.z-q.z,d=sqrt(x*x+z*z)
           if(d>.579)continue
           const push=(.585-d)*.5/(d||1),dx=(d?x:1)*push,dz=z*push
@@ -1014,6 +1157,8 @@ export function createCrowd(scene,city) {
   function stats(){
     return {visible,running,alerted,total:total+commuters.length,residents,visitors,
       crossing:commuters.filter(p=>p.crossing).length,
+      downed:blocks.reduce((n,b)=>n+b.people.reduce((m,p)=>m+(p.dead?1:0),0),0),
+      wounded:blocks.reduce((n,b)=>n+b.people.reduce((m,p)=>m+(!p.dead&&p.hp<p.maxhp?1:0),0),0),
       // Per-NPC neural activity among awake blocks: pausing, chatting,
       // watching the pilot, jogging and phone checks.
       minds:{idle:idleCount,chat:chatCount,gawk:gawkCount,jog:jogCount,phone:phoneCount,
@@ -1024,7 +1169,7 @@ export function createCrowd(scene,city) {
     const rows=[]
     for(const b of blocks)for(const p of b.people)if(Math.hypot(p.x-point.x,p.z-point.z)<radius)
       rows.push({x:p.x,z:p.z,block:[b.x,b.z],start:p.start,s:p.s,lane:p.lane,dir:p.dir,speed:p.speed,alert:p.alert,run:p.run,panic:p.panic,shift:p.shift,detour:p.detour,
-        mode:p.mind.mode,phone:p.phone,point:p.point,seed:p.mind.seed})
+        mode:p.mind.mode,phone:p.phone,point:p.point,seed:p.mind.seed,dead:p.dead,hp:p.hp})
     for(const p of commuters)if(Math.hypot(p.x-point.x,p.z-point.z)<radius)
       rows.push({x:p.x,z:p.z,block:[p.x0,p.z0],crosswalk:true,crossing:p.crossing,s:p.s,speed:p.speed,dir:p.dir,panic:p.panic,run:p.run})
     return rows
@@ -1038,10 +1183,10 @@ export function createCrowd(scene,city) {
       const m=p.mind,out=Array.from(m.out)
       rows.push({x:p.x,z:p.z,seed:m.seed,mode:m.mode,thinks:m.thinks,
         hidden:Array.from(m.h),out,glance:m.glance,tempo:m.tempo,pause:m.pause,
-        phone:m.phone,watch:m.watch,chat:m.chat,point:m.point,shaken:m.shaken,
+        phone:m.phone,watch:m.watch,chat:m.chat,point:m.point,shaken:m.shaken,hp:p.hp,dead:p.dead,
         fingerprint:m.w[(m.seed>>>3)%m.w.length]+m.w[(m.seed>>>11)%m.w.length]})
     }
     return rows
   }
-  return {update,alarm,reset,stats,nearby,minds}
+  return {update,alarm,reset,stats,nearby,minds,strike,ray,ram}
 }

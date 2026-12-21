@@ -57,3 +57,7 @@ see [crowd tests](../test/crowd37.mjs) and [crowd](../test/crowd.mjs).
 At 60 Hz a frame has about 16.7 ms for all work. The building scheduler reduces its work allowance after expensive hits. Refinement checks elapsed time between batches of work, so one expensive operation can still overrun a frame.
 
 Compare runs on the same hardware, browser, resolution, quality and adaptive scaling settings. The [browser suite](../scripts/test.mjs) writes Invasion frame samples to `artifacts/release/report.json` by default. Compare canvas dimensions, p95 and worst frame time alongside FPS. To measure a collapse, also replay the same impacts in the local diagnostics build and inspect `window.pilot.blocks.backlog` until it drains. The launch sample alone cannot measure that workload.
+
+## Let the reticle and the wrist both pick a target
+
+In third person the palm sits a little below and to the side of the camera. A pulse fired straight from the palm can clip the pavement beside a nearby pedestrian while the crosshair is clearly on their chest. `shoot()` therefore tests the wrist trajectory and the camera view ray, keeps only hits up to the first world obstruction, and takes the nearest body. The camera view ray keeps close shots responsive; the wrist ray keeps cover honest. Police officers are picked by the same candidate list, so a visible officer can always be engaged, and blast damage still reaches bodies inside its radius.

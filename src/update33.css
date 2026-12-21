@@ -7,3 +7,5 @@ body:not([data-mode=home]) #invasion,body:not([data-mode=pause]) #meridian{displ
 @media(max-aspect-ratio:4/5){#menu .intro .actions{--unit:5.35vh;gap:.55vh}}
 body.encounter33 .vital{display:block}
 body.encounter33 #hints{display:none}
+
+body.threat .vital{display:block}

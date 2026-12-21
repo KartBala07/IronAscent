@@ -805,6 +805,27 @@ export function audio(){
     setMuted(!muted)
     return !muted
   }
-  return {init,prepare,suit,update,impact,prime,shot,click,latch,toggle,trick,collapse,combat,
+  // Two-tone police siren. Built lazily after the first user gesture and
+  // driven by the wanted level; it stays silent and costs nothing at 0 stars.
+  let wail=null,wailLevel=0
+  function siren(level){
+    if(!ctx)return
+    wailLevel=level||0
+    if(!wail){
+      if(!wailLevel)return
+      const freq=oscillator('sawtooth',720)
+      const band=filter('bandpass',1050,.55)
+      const amp=gain(0)
+      freq.connect(band).connect(amp).connect(world)
+      freq.start()
+      wail={freq,amp}
+    }
+    const t=ctx.currentTime
+    if(!wailLevel){wail.amp.gain.setTargetAtTime(0,t,.1);return}
+    const rate=1.5+wailLevel*.08
+    wail.freq.frequency.setTargetAtTime(Math.sin(t*rate*Math.PI*2)>0?790:600,t,.04)
+    wail.amp.gain.setTargetAtTime(.018+wailLevel*.0045,t,.14)
+  }
+  return {init,prepare,suit,update,impact,prime,shot,click,latch,toggle,trick,collapse,combat,siren,
     getMix:()=>({...mix}),setMix,setMuted,get muted(){return muted}}
 }

@@ -43,6 +43,8 @@ Pick a suit. Hold **W + Shift** to launch from the tower. Thread the bridge cabl
 
 In **Invasion**, follow the beams to find the relays shielding the central tower. As the shield returns, watch the skyline for fresh relays. Close the rift to cut off reinforcements.
 
+**Open world** drops the suit into the live city with no mission: street gangs roam and pick fights, every pedestrian can be hurt or knocked down (their own neural network reacts with panic, gawking and distance-keeping), and the wanted HUD lights up as you harm residents or wreck buildings. Heat brings a GTA-style police response — cruisers, drones and a gunship that spawn out of sight, chase, take cover-aware shots, and can themselves be destroyed. Break line of sight and the stars cool off, then the units withdraw. Destroying buildings raises the heat even with a clean record, and civilians can be hit with pulse fire, blasts, vehicles or a mid-air ram. Open world uses the same single-file build and PWA shell.
+
 Press **H** in the hangar for controls and flight tricks.
 
 ## Install it like a native app
@@ -147,6 +149,6 @@ Run `npm test` for simulation checks and `npm run test:browser` for browser test
 
 **[AEGIS](https://github.com/Mnilax/aegis) by [Mnilax](https://x.com/mnilax)**
 
-**Iron Ascent** is a modified version by [KartBala07](https://github.com/KartBala07): per-pedestrian neural crowd controllers, a new title and wordmark, and GitHub Pages hosting. Modifications do not imply endorsement by the original author.
+**Iron Ascent** is a modified version by [KartBala07](https://github.com/KartBala07): per-pedestrian neural crowd controllers, an open-world crime mode with gangs, hurtable residents, building-damage heat and a wanted police pursuit/defense layer, a new title and wordmark, a mobile PWA shell and GitHub Pages hosting. Modifications do not imply endorsement by the original author.
 
 You can use, modify and sell the original code and models under the [AEGIS Attribution License](LICENSE). Keep the license with distributed files and credit the project and author with both links in your Credits and any end titles. See [the ready-to-copy credit and third-party notices](CREDITS.md).

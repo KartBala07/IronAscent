@@ -135,7 +135,7 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
 @media(min-aspect-ratio:11/10){
  .touch33 #menu{
   --nav:clamp(145px,26vw,310px);
-  --tu:clamp(30px,(100dvh - var(--tt) - var(--tb) - 5 * var(--tg) - 12vmin)/6,72px)
+  --tu:clamp(26px,(100dvh - var(--tt) - var(--tb) - 6 * var(--tg) - 12vmin)/7,62px)
  }
  .touch33:not(.overview) #menu .intro{
   inset:calc((100% + var(--tt) - var(--tb)) * .5) auto auto var(--tl);
@@ -167,7 +167,7 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  .touch33:not(.overview) #menu .intro #hangarSwitch{
   position:absolute;inset:auto 0 0 auto;transform:none;width:calc((100% - var(--tg))/2);margin:0
  }
- .touch33:not(.overview) #menu .picker{left:50%;bottom:calc(var(--rowY) + 3 * var(--tu) + 2 * var(--tg) + 10px)}
+ .touch33:not(.overview) #menu .picker{left:50%;bottom:calc(var(--rowY) + 4 * var(--tu) + 3 * var(--tg) + 10px)}
  .touch33[data-mode=pause] #menu .intro{top:44%;bottom:auto;transform:translate(-50%,-50%)}
  .touch33[data-mode=pause] #menu .intro h2{font-size:11vmin;text-align:center;margin:0 0 22px}
  .touch33[data-mode=pause] #menu .intro .actions{position:static}

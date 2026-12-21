@@ -310,3 +310,26 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #installHelp button{margin-top:12px;min-height:40px;padding:0 18px;border:1px solid #8fd8ff80;border-radius:9px;background:#122c44;color:#eef6ff;font:inherit;cursor:pointer}
 #installHelp button:hover{background:#1a3c5c}
 @media (display-mode: standalone){html,body{overscroll-behavior:none}}
+
+/* Open world: wanted stars, police pursuit, crimes and downed residents. */
+.actions #openworld i{color:#ffd27a;border-color:#ffcf7a80}
+.actions #openworld{background:linear-gradient(112deg,#4b3a22f5,#251d16ef 55%,#16161cee)}
+.actions #openworld small{color:#ecd2a6}
+#wanted{
+ position:fixed;top:max(10px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:8;
+ display:flex;align-items:center;gap:9px;padding:5px 11px 5px 13px;pointer-events:none;
+ border:1px solid #ff6b4a75;border-radius:9px;
+ background:linear-gradient(135deg,#2c1018e6,#0d1420e6);
+ box-shadow:inset 0 1px #ffb89426,0 5px 18px #0008;
+ font:800 19px/1 Display,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;color:#ffd488
+}
+#wanted .label{font:700 10px/1 Type,Arial,sans-serif;letter-spacing:.2em;color:#ff9a7d;text-transform:uppercase}
+#wanted .stars{display:flex;gap:1px}
+#wanted i{font-style:normal;color:#54443f;text-shadow:none;transition:color .16s,text-shadow .16s}
+#wanted i.lit{color:#ffd257;text-shadow:0 0 9px #ffb43dba}
+#wanted[data-level="4"],#wanted[data-level="5"]{border-color:#ff3c28c9;animation:wantedPulse .62s infinite alternate}
+#wanted.notice{animation:wantedPop .55s var(--ease)}
+@keyframes wantedPulse{from{box-shadow:inset 0 1px #ffb89426,0 0 6px #ff3d2b55}to{box-shadow:inset 0 1px #ffb89426,0 0 22px #ff3d2bc4}}
+@keyframes wantedPop{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media(max-width:700px){#wanted{font-size:16px;padding:4px 8px 4px 10px}#wanted .label{display:none}}
+.touch33 #wanted{top:var(--tt,9px);right:var(--tr,10px)}

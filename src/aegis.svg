@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wordmark" viewBox="0 0 610 140" fill="none" stroke="none" role="img" aria-label="IRON ASCENT">
+  <title>Iron Ascent</title>
+  <defs>
+    <linearGradient id="titanium" x1="0" x2=".065" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#edf6ff"/><stop offset=".45" stop-color="#d5e4f0"/><stop offset="1" stop-color="#96b2ca"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2=".07" y1="0" y2="1"><stop stop-color="#ffe29a"/><stop offset=".44" stop-color="#ffc559"/><stop offset=".45" stop-color="#ffb538"/><stop offset="1" stop-color="#f18622"/></linearGradient>
+  </defs>
+  <g transform="translate(18 0) skewX(-7)">
+    <text x="0" y="112" font-family="Display, 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif" font-weight="800" font-size="112" letter-spacing="1.5" style="font-family:Display,'Barlow Condensed',Impact,'Arial Narrow',sans-serif;font-weight:800;letter-spacing:1.5px"><tspan fill="url(#amber)">IRON</tspan><tspan fill="url(#titanium)" dx="26">ASCENT</tspan></text>
+  </g>
+</svg>

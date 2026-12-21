@@ -1,5 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1626">
+<meta name="color-scheme" content="dark">
+<meta name="application-name" content="Iron Ascent">
+<meta name="description" content="Iron Ascent — fly, fight and destroy in a destructible city with a crowd that thinks for itself.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iron Ascent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Iron Ascent</title><style>/*STYLE*/</style></head>
 <body data-mode="boot">
 <canvas id="game"></canvas>
@@ -12,6 +22,7 @@
  <symbol id="i-gate" viewBox="0 0 24 24"><path d="M6 4a9.5 9.5 0 1 1-3 10m0-4h5l4-4 3 11 2.3-5H22"/></symbol>
  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 6M4 4v6h6"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V21h-6v-8H9v8H3Z"/></symbol>
+ <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v11m-4.6-4.4L12 14l4.6-4.4M4 17v3.5h16V17"/></symbol>
  <symbol id="i-all" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6M7 10.5h7m-3.5-3.5v7"/></symbol>
  <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
@@ -34,6 +45,7 @@
  <header>
   <div class="brand"><svg aria-hidden="true"><use href="#i-wing"/></svg><span>Iron Ascent</span></div>
   <div class="tools">
+   <button id="installApp" hidden title="Install app" aria-label="Install app"><svg aria-hidden="true"><use href="#i-install"/></svg><span>Install</span></button>
    <button id="settingsOpen" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
    <button id="pauseSettings" class="paused" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
    <button id="stats" title="Statistics" aria-label="Statistics" aria-haspopup="dialog" aria-controls="statistics"><svg aria-hidden="true"><use href="#i-stats"/></svg><span>Statistics</span></button>
@@ -207,6 +219,14 @@
  <div id="milestones"></div>
  <div class="logNote"><span>Area includes damaged bridge decks and estimated floor space lost.</span><span id="statsStorage"></span></div>
 </dialog>
+<dialog id="installHelp" hidden aria-labelledby="installHelpTitle">
+ <form method="dialog">
+  <h2 id="installHelpTitle">Install Iron Ascent</h2>
+  <p>On iPhone or iPad, tap the <b>Share</b> button in Safari, then choose <b>Add to Home Screen</b>.</p>
+  <p>On Android or desktop, open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>. It opens full screen like a native app and keeps working offline.</p>
+  <button value="close">Got it</button>
+ </form>
+</dialog>
 <div id="error" hidden></div>
 <script id="sky" type="text/plain">SKY_TEXTURE</script>
 <script id="street" type="application/json">ASPHALT_TEXTURES</script>
@@ -227,4 +247,34 @@
 </script>
 <script>
 //!GAME
+</script>
+<script>
+{
+  // Install prompt (Chrome/Edge/Android) and an Add-to-Home-Screen hint on iOS.
+  const button=document.getElementById('installApp'),help=document.getElementById('installHelp')
+  if(button&&help){
+    const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+    let prompt=null
+    addEventListener('beforeinstallprompt',event=>{event.preventDefault();prompt=event;if(!standalone())button.hidden=false})
+    addEventListener('appinstalled',()=>{prompt=null;button.hidden=true})
+    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+    if(ios&&!standalone())button.hidden=false
+    button.addEventListener('click',async()=>{
+      if(prompt){
+        const event=prompt;prompt=null
+        event.prompt();try{await event.userChoice}catch{}
+        button.hidden=true
+        return
+      }
+      help.hidden=false
+      if(help.showModal)help.showModal();else help.setAttribute('open','')
+    })
+    help.addEventListener('close',()=>{help.hidden=true})
+    help.addEventListener('click',event=>{if(event.target===help)help.close()})
+  }
+  // Offline shell for the installed app. Only meaningful over http(s).
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}))
+  }
+}
 </script></body></html>

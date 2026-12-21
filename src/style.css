@@ -301,3 +301,12 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #milestones div{padding:9px 5px 11px;background:linear-gradient(90deg,#77e9ff var(--score),#294050 0) bottom/100% 2px no-repeat;font-size:14px;font-weight:600}
 #milestones .earned{color:#ffcb6b}
 #milestones small{font-size:12px;font-weight:400;color:#beccda;display:block;margin-top:3px}
+
+#installHelp{max-width:min(460px,92vw);padding:22px 24px;border:1px solid #8fd8ff55;border-radius:14px;background:#0a1a2d;color:#dff2ff;font:600 14px/1.5 Type,Arial,sans-serif;box-shadow:0 18px 50px #0009}
+#installHelp::backdrop{background:#030916c9;backdrop-filter:blur(8px)}
+#installHelp h2{margin:0 0 10px;font-size:24px;letter-spacing:.02em}
+#installHelp p{margin:8px 0}
+#installHelp b{color:#ffc559}
+#installHelp button{margin-top:12px;min-height:40px;padding:0 18px;border:1px solid #8fd8ff80;border-radius:9px;background:#122c44;color:#eef6ff;font:inherit;cursor:pointer}
+#installHelp button:hover{background:#1a3c5c}
+@media (display-mode: standalone){html,body{overscroll-behavior:none}}

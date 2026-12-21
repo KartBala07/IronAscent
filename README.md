@@ -45,6 +45,15 @@ In **Invasion**, follow the beams to find the relays shielding the central tower
 
 Press **H** in the hangar for controls and flight tricks.
 
+## Install it like a native app
+
+Iron Ascent is a PWA: open the [live site](https://kartbala07.github.io/IronAscent/) on a phone or desktop, tap **Install app** (or the browser's Install / Add to Home Screen), and it launches full screen from your home screen or dock with its own icon, no browser chrome, and a dark status bar. It works offline after the first visit (the service worker in [site/sw.js](site/sw.js) keeps the single-file game, manifest and icons in Cache Storage) and uses touch controls on phones and tablets, including safe-area insets for notches and home indicators.
+
+- **Android / desktop Chrome or Edge:** an install prompt appears; the header's install button opens it (or use the browser menu).
+- **iPhone / iPad Safari:** tap **Share → Add to Home Screen**; the install button shows this hint.
+- **Manifest and icons:** [site/manifest.webmanifest](site/manifest.webmanifest) and the PNGs in `site/icons/` (regenerate from the SVG sources with `npm run icons`).
+- **Local check:** `npm start` also serves the manifest, service worker and icons on http://127.0.0.1:4173/.
+
 ## Run it locally
 
 Use Git, [Node.js 24 with npm](https://nodejs.org/) and a browser with WebGL 2. Blender is optional. For a smaller project with just the pilot and a new flight course, [skip to the starter](#make-your-own-game).

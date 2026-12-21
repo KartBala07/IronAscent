@@ -1,7 +1,7 @@
 import { embedFonts, fontLicense } from './fonts.mjs'
 import { embed19 } from './embed19.mjs'
 import { build } from 'esbuild'
-import { readFileSync as read, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync as read, writeFileSync, mkdirSync, cpSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const absWorkingDir=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(absWorkingDir)
@@ -19,6 +19,8 @@ const name=test?'test/diagnostics.html':'dist/IronAscent.html'
 const license=read('LICENSE','utf8')+'\n'+'three\n'+read('node_modules/three/LICENSE','utf8').replaceAll('--','—')+'\n'+['oxanium','barlow-condensed'].map(n=>'@fontsource/'+n+'\n'+fontLicense(n)).join('\n')
 writeFileSync(name,html+'\n<!-- AEGIS Credits\n'+license+'\nSL UI Library\n'+read('src/sl/LICENSE','utf8').replaceAll('--','—')+'\n'+read('src/audio24/CREDITS.md','utf8').replaceAll('--','—')+'\n-->\n')
 console.log(name,Math.round(html.length/1024),'KiB')
+// PWA shell assets (manifest, service worker, icons) live beside the HTML.
+if(!test)cpSync('site','dist',{recursive:true})
 if(!test){
  const lab=await build({absWorkingDir,entryPoints:['src/lab.js'],bundle:true,format:'iife',platform:'browser',target:'es2022',legalComments:'inline',write:false,minify:true,define:embed19(['titan','wardrobe','rig23'],true)})
  const page=template('src/lab.html').replace('/*STYLE*/',()=>embedFonts(read('src/lab.css','utf8'))).replace('//!LAB',()=>lab.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')).replace('SKY_TEXTURE',()=>asset('clouds'))

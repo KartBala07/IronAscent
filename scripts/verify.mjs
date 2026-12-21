@@ -17,6 +17,31 @@ for (const file of ['dist/IronAscent.html','dist/Motion Lab.html']) {
   assert(!/window\.pilot|\/\/!(?:GAME|LAB)|SKY_TEXTURE|ASPHALT_TEXTURES|\/\*STYLE\*\/|DISPLAY_FONT|UI_FONT/.test(page), file)
   console.log(file, hash(page))
 }
+// Mobile-native shell: installable manifest, service worker and icons.
+{
+  const html = read('dist/IronAscent.html', 'utf8')
+  for (const marker of ['rel="manifest" href="manifest.webmanifest"', 'apple-touch-icon', 'apple-mobile-web-app-capable',
+    'theme-color', 'id="installApp"', 'serviceWorker.register', 'beforeinstallprompt'])
+    assert(html.includes(marker), 'missing PWA marker ' + marker)
+  const manifest = JSON.parse(read('dist/manifest.webmanifest', 'utf8'))
+  assert.equal(manifest.name, 'Iron Ascent')
+  assert.equal(manifest.display, 'standalone')
+  assert.equal(manifest.start_url, './')
+  assert(manifest.icons.some(icon => icon.sizes === '192x192' && icon.purpose === 'any'))
+  assert(manifest.icons.some(icon => icon.sizes === '512x512' && icon.purpose === 'any'))
+  assert(manifest.icons.some(icon => icon.purpose === 'maskable'))
+  for (const icon of manifest.icons) {
+    const png = read('dist/' + icon.src)
+    assert(png.subarray(1, 4).toString() === 'PNG', icon.src + ' is not a PNG')
+    const [w, h] = icon.sizes.split('x').map(Number)
+    assert.equal(png.readUInt32BE(16), w, icon.src + ' width')
+    assert.equal(png.readUInt32BE(20), h, icon.src + ' height')
+  }
+  const sw = read('dist/sw.js', 'utf8')
+  for (const token of ["addEventListener('install'", "addEventListener('fetch'", "addEventListener('activate'", 'caches.match', 'navigate'])
+    assert(sw.includes(token), 'service worker missing ' + token)
+  console.log('PWA shell', manifest.icons.length, 'icons, sw.js', sw.length, 'bytes')
+}
 // The trailer and lab templates pull their styles and fonts in at build time.
 const trailer = trailerPage()
 for (const name of ['Oxanium', 'Barlow']) assert(trailer.includes('The ' + name + ' Project Authors'))

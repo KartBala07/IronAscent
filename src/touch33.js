@@ -175,6 +175,7 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    node.setPointerCapture(e.pointerId)
    if(action){
      button.classList.add('held')
+     try{navigator.vibrate?.(action.startsWith('@')?5:8)}catch{}
      key(p,action,true)
    }else if(!riding()&&p.x<innerWidth*.5&&!stickPointer){
      stickPointer=p

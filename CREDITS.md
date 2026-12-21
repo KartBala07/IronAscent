@@ -2,7 +2,7 @@
 
 **[AEGIS](https://github.com/Mnilax/aegis) by [Mnilax](https://x.com/mnilax)**
 
-**Iron Ascent** — a modified version hosted at [github.com/KartBala07/IronAscent](https://github.com/KartBala07/IronAscent) ([play online](https://kartbala07.github.io/IronAscent/)). Modified by [KartBala07](https://github.com/KartBala07): the game was renamed and rebranded to *Iron Ascent* (title, wordmark, banner, package and docs), and the street crowd received private per-pedestrian recurrent neural controllers (`src/mind37.js`) driving idle acts, conversations, gait tempo, pilot gawking and post-panic recovery. These modifications are not endorsed by the original author. The original AEGIS Attribution License and notices are retained.
+**Iron Ascent** — a modified version hosted at [github.com/KartBala07/IronAscent](https://github.com/KartBala07/IronAscent) ([play online](https://kartbala07.github.io/IronAscent/)). Modified by [KartBala07](https://github.com/KartBala07): the game was renamed and rebranded to *Iron Ascent* (title, wordmark, banner, package and docs); the street crowd received private per-pedestrian recurrent neural controllers (`src/mind37.js`) driving idle acts, conversations, gait tempo, pilot gawking and post-panic recovery; an open-world crime mode was added (`src/crime37.js`, `src/pedestrians.js`, `src/main.js`) with roaming gang villains, hurtable/knock-downable residents, building-destruction heat, and a wanted police pursuit layer (cruisers, drones, gunship) that chases, fires and can be destroyed; and the site ships as an instalable PWA with a mobile touch shell. These modifications are not endorsed by the original author. The original AEGIS Attribution License and notices are retained.
 
 ### Reuse
 

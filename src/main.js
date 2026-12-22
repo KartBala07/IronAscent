@@ -1409,13 +1409,13 @@ async function launch(){
        civilianRamCD-=dt
        if(crime.enabled&&!actions.dead&&civilianRamCD<=0&&vel.lengthSq()>72&&pos.y<land.ground(pos.x,pos.z)+3.2){
          const fast=vel.length(),dir=vel.clone().normalize()
-         const res=crowd.ram(pos,.42+.02*fast,min(95,(fast-6)*4.4),dir)
+         const res=crowd.ram(pos,.42+.02*fast,Math.min(95,(fast-6)*4.4),dir)
          if(res.hurt||res.killed){
            civilianRamCD=.11
            if(res.hurt)crime.report('assault',res.hurt)
            if(res.killed)crime.report('homicide',res.killed)
          }
-         const cop=crime.strike(pos,.8+.022*fast,min(130,(fast-6)*5.2),dir,'ram')
+         const cop=crime.strike(pos,.8+.022*fast,Math.min(130,(fast-6)*5.2),dir,'ram')
          if(cop.hit){civilianRamCD=.11;crime.report('cop',cop.hit)}
          if(cop.killed)crime.report('copKill',cop.killed)
        }

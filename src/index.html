@@ -2,15 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1626">
 <meta name="color-scheme" content="dark">
-<meta name="application-name" content="Iron Ascent">
-<meta name="description" content="Iron Ascent — fly, fight and destroy in a destructible city with a crowd that thinks for itself.">
+<meta name="application-name" content="Invincible Ascent">
+<meta name="description" content="Invincible Ascent — fly, fight and destroy in a destructible city with a crowd that thinks for itself.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Iron Ascent">
+<meta name="apple-mobile-web-app-title" content="Invincible Ascent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Iron Ascent</title><style>/*STYLE*/</style></head>
+<title>Invincible Ascent</title><style>/*STYLE*/</style></head>
 <body data-mode="boot">
 <canvas id="game"></canvas>
 <output id="meter19" hidden aria-live="off"></output>
@@ -44,7 +44,7 @@
 <div id="vignette"></div><div id="flash"></div>
 <main id="menu">
  <header>
-  <div class="brand"><svg aria-hidden="true"><use href="#i-wing"/></svg><span>Iron Ascent</span></div>
+  <div class="brand"><svg aria-hidden="true"><use href="#i-wing"/></svg><span>Invincible Ascent</span></div>
   <div class="tools">
    <button id="installApp" hidden title="Install app" aria-label="Install app"><svg aria-hidden="true"><use href="#i-install"/></svg><span>Install</span></button>
    <button id="settingsOpen" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
@@ -62,7 +62,7 @@
   </div>
  </header>
  <section class="intro">
-  <h1 aria-label="Iron Ascent"><!--WORDMARK--></h1>
+  <h1 aria-label="Invincible Ascent"><!--WORDMARK--></h1>
   <dl class="stats">
    <div><dt>Top speed</dt><dd><b id="boostStat"></b> km/h</dd></div>
    <div><dt>Impact</dt><dd><b id="forceStat"></b> ×</dd></div>
@@ -71,10 +71,10 @@
   </dl>
   <h2 class="paused">Paused</h2>
   <div class="actions">
-   <button id="start" disabled><span>Starting systems</span><small>Explore the city</small><i><svg aria-hidden="true"><use href="#i-flight"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="start" disabled><span>Starting systems</span><small>Heroic flight in the city</small><i><svg aria-hidden="true"><use href="#i-flight"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
    <button id="openworld"><span>Open world</span><small>Gangs, cops &amp; chaos</small><i><svg aria-hidden="true"><use href="#i-world"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="patrol"><span>City patrol</span><small>Fight street gangs</small><i><svg aria-hidden="true"><use href="#i-badge"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="invasion"><span>Invasion</span><small>Close the rift</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 20a9.5 9.5 0 1 1 10 0M5 12a7 7 0 1 1 14 0M12 9v13m-4-7 4-6 4 6"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="patrol"><span>Freeflow brawl</span><small>Hero vs street villains</small><i><svg aria-hidden="true"><use href="#i-badge"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="invasion"><span>Viltrumite Invasion</span><small>Close the rift</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 20a9.5 9.5 0 1 1 10 0M5 12a7 7 0 1 1 14 0M12 9v13m-4-7 4-6 4 6"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
    <button id="course"><span>Gate run</span><small>Race the clock</small><i><svg aria-hidden="true"><use href="#i-gate"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
    <button id="pier"><span>Northstar Pier</span><small>Explore the rides</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="10" r="8"/><circle cx="12" cy="10" r="2"/><path d="M12 2v6m-7 6 5-3m4-2 5-3M5 6l5 3m4 2 5 3M6 22l6-10 6 10M5 22h14"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
    <button id="meridian" class="paused"><span>Meridian</span><small>Visit the skyport</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="m7 7 10 10M7 17 17 7M12 4l3 8-3 8-3-8z"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -92,8 +92,8 @@
  <section class="picker" aria-label="Equipped armor">
   <button id="prev" title="Previous armor" aria-label="Previous armor"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
   <div aria-live="polite">
-   <div id="suitLabel">01 / 25</div>
-   <strong id="suitName">Titan</strong>
+   <div id="suitLabel">01 / 27</div>
+   <strong id="suitName">Invincible</strong>
    <div id="spec">Balanced</div>
   </div>
   <button id="next" title="Next armor" aria-label="Next armor"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -224,7 +224,7 @@
 </dialog>
 <dialog id="installHelp" hidden aria-labelledby="installHelpTitle">
  <form method="dialog">
-  <h2 id="installHelpTitle">Install Iron Ascent</h2>
+  <h2 id="installHelpTitle">Install Invincible Ascent</h2>
   <p>On iPhone or iPad, tap the <b>Share</b> button in Safari, then choose <b>Add to Home Screen</b>.</p>
   <p>On Android or desktop, open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>. It opens full screen like a native app and keeps working offline.</p>
   <button value="close">Got it</button>

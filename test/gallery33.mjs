@@ -38,6 +38,6 @@ try{
  assert(await page.locator('#picture').evaluate(img=>img.currentSrc.endsWith('/after/head.jpg')))
  await page.screenshot({path:join(dir,'overview.jpg'),quality:94,fullPage:true})
  assert.deepEqual(errs,[])
- assert.equal(await page.locator('header a').evaluate(el=>el.href),pathToFileURL(resolve('dist/IronAscent.html')).href)
+ assert.equal(await page.locator('header a').evaluate(el=>el.href),pathToFileURL(resolve('dist/InvincibleAscent.html')).href)
  console.log('PASS',viewed,'frames')
 }finally{await browser.close()}

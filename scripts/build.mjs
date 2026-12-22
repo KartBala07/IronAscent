@@ -15,7 +15,7 @@ const asset=name=>'data:image/jpeg;base64,'+read('src/textures/'+name+'.jpg').to
 const styles=embedFonts(['src/style.css','src/sl/controls.css','src/cockpit.css','src/settings32.css','src/invasion33.css','src/update33.css','src/touch33.css'].map(path=>read(path,'utf8')).join('\n'))
 const html=template('src/index.html').replace('/*STYLE*/',()=>styles).replace('//!GAME',()=>js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')).replace('SKY_TEXTURE',()=>asset('clouds')).replace('ASPHALT_TEXTURES',()=>JSON.stringify(['Diffuse','nor_gl','Rough'].map(n=>asset('asphalt-'+n))))
 mkdirSync(test?'test':'dist',{recursive:true})
-const name=test?'test/diagnostics.html':'dist/IronAscent.html'
+const name=test?'test/diagnostics.html':'dist/InvincibleAscent.html'
 const license=read('LICENSE','utf8')+'\n'+'three\n'+read('node_modules/three/LICENSE','utf8').replaceAll('--','—')+'\n'+['oxanium','barlow-condensed'].map(n=>'@fontsource/'+n+'\n'+fontLicense(n)).join('\n')
 writeFileSync(name,html+'\n<!-- AEGIS Credits\n'+license+'\nSL UI Library\n'+read('src/sl/LICENSE','utf8').replaceAll('--','—')+'\n'+read('src/audio24/CREDITS.md','utf8').replaceAll('--','—')+'\n-->\n')
 console.log(name,Math.round(html.length/1024),'KiB')

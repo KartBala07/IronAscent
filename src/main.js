@@ -439,7 +439,7 @@ async function launch(){
    crime?.setActive(false);document.body.classList.remove('openworld','threat')
    manual.hide()
    by('start').firstElementChild.textContent='Free flight'
-   by('start').querySelector('small').textContent='Explore the city'
+   by('start').querySelector('small').textContent='Heroic flight in the city'
    by('course').querySelector('small').textContent='Race the clock'
    by('course').querySelector('span').textContent='Gate run'
    scene.userData.speedLines=0;by('flash').style.opacity=0

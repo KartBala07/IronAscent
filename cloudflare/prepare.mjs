@@ -7,7 +7,7 @@ import {strict as assert} from "node:assert"
 import {resolve,join} from "node:path"
 const base=fileURLToPath(new URL("./public/",import.meta.url))
 const film=resolve(process.argv[2]||fileURLToPath(new URL("./web-media/",import.meta.url)))
-const source=read(new URL("../dist/IronAscent.html",import.meta.url),"utf8")
+const source=read(new URL("../dist/InvincibleAscent.html",import.meta.url),"utf8")
 const trailer=trailerPage()
 assert(source.includes("<title>AEGIS</title>") && !/window\.pilot|\/\/!GAME|<!--WORDMARK-->|SKY_TEXTURE|ASPHALT_TEXTURES/.test(source))
 const slot='<div class="tools">'

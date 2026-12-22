@@ -14,7 +14,7 @@ page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
 const shot=async n=>page.screenshot({path:out+'/'+n+'.jpg',quality:94})
 const press=k=>page.keyboard.press(k)
 try{
- await page.goto(pathToFileURL(resolve('dist/IronAscent.html')).href)
+ await page.goto(pathToFileURL(resolve('dist/InvincibleAscent.html')).href)
  await page.waitForSelector('#start:enabled')
  assert.equal(await page.evaluate(()=>typeof window.pilot),'undefined')
  const language=async()=>assert(!/[а-яё]/i.test(await page.locator('body').innerText()))

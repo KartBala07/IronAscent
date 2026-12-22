@@ -1,5 +1,5 @@
 {
-  "name": "iron-ascent",
+  "name": "invincible-ascent",
   "private": true,
   "version": "0.36.0",
   "type": "module",
@@ -26,14 +26,14 @@
     "playwright-core": "^1.56.1"
   },
   "license": "SEE LICENSE IN LICENSE",
-  "description": "Iron Ascent: a browser flight sandbox with destructible city blocks, modular suits, an invasion campaign and a per-pedestrian neural crowd. Modified from AEGIS by Mnilax.",
+  "description": "Invincible Ascent: a browser flight sandbox with destructible city blocks, modular suits, an invasion campaign and a per-pedestrian neural crowd. Modified from AEGIS by Mnilax.",
   "author": "Mnilax (https://x.com/mnilax)",
   "contributors": [
     "KartBala07 (https://github.com/KartBala07)"
   ],
-  "homepage": "https://kartbala07.github.io/IronAscent/",
+  "homepage": "https://kartbala07.github.io/InvincibleAscent/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KartBala07/IronAscent.git"
+    "url": "git+https://github.com/KartBala07/InvincibleAscent.git"
   }
 }

@@ -13,9 +13,9 @@ try {
   const page = await newGamePage(browser)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
-  for (const file of ['IronAscent.html','Motion Lab.html']) {
+  for (const file of ['InvincibleAscent.html','Motion Lab.html']) {
     await page.goto(pathToFileURL('dist/' + file).href)
-    if (file === 'IronAscent.html') {
+    if (file === 'InvincibleAscent.html') {
       await page.waitForSelector('body[data-mode=home] #start:enabled')
       await page.click('#help')
       await page.click('#manualTab3')

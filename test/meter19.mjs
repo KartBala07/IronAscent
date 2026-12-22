@@ -11,7 +11,7 @@ const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
 page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push('External request '+req.url())})
-const file=pathToFileURL(resolve('dist/IronAscent.html')).href
+const file=pathToFileURL(resolve('dist/InvincibleAscent.html')).href
 const meter=page.locator('#meter19')
 const wait=()=>page.waitForFunction(()=>document.querySelector('#meter19 strong')?.textContent.match(/^[1-9]\d* FPS$/))
 try{

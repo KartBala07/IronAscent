@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url'
 import {strict as assert} from 'node:assert'
 const out='test/v17/stats'
 mkdirSync(out,{recursive:true})
-const file=resolve(process.argv[2]||'dist/IronAscent.html')
+const file=resolve(process.argv[2]||'dist/InvincibleAscent.html')
 const browser=await chromium.launch({headless:true,executablePath:[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(x=>x&&existsSync(x)),args:['--enable-webgl','--enable-unsafe-swiftshader']})
 const page=await newGamePage(browser,{viewport:{width:1280,height:720}})
 const errors=[],issues=[]

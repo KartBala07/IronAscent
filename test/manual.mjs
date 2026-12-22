@@ -38,7 +38,7 @@ const coach=async name=>{
   assert.equal(await page.locator('#coach strong').textContent(),name)
 }
 try{
-  await page.goto(pathToFileURL(resolve('dist/IronAscent.html')).href)
+  await page.goto(pathToFileURL(resolve('dist/InvincibleAscent.html')).href)
   await page.waitForSelector('body[data-mode=home] #start:enabled')
   await page.evaluate(()=>document.fonts.ready)
   assert.equal(await page.evaluate(()=>typeof window.pilot),'undefined')

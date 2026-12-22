@@ -53,7 +53,7 @@ try{
     else assert(lift>2.3&&lift<3.1&&z<88)
     assert(flying&&exitZ<16.5,'Suit '+i+' failed to leave the tunnel')
  })
- await page.goto(pathToFileURL(resolve('dist/IronAscent.html')).href)
+ await page.goto(pathToFileURL(resolve('dist/InvincibleAscent.html')).href)
  await page.waitForSelector('#start:enabled')
  for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[900,540],[390,844]]){
    await page.setViewportSize({width,height})

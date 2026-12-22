@@ -12,7 +12,7 @@ const out = resolve(process.env.AEGIS_TEST_OUT || 'artifacts/v34', 'pwa')
 mkdirSync(out, { recursive: true })
 const dist = resolve('dist')
 const types = { '.html': 'text/html; charset=utf-8', '.webmanifest': 'application/manifest+json', '.js': 'text/javascript', '.png': 'image/png' }
-const routes = { '/': 'IronAscent.html', '/index.html': 'IronAscent.html', '/manifest.webmanifest': 'manifest.webmanifest', '/sw.js': 'sw.js' }
+const routes = { '/': 'InvincibleAscent.html', '/index.html': 'InvincibleAscent.html', '/manifest.webmanifest': 'manifest.webmanifest', '/sw.js': 'sw.js' }
 const server = createServer((req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0])
   let name = routes[path]
@@ -56,7 +56,7 @@ try {
   assert(manifest.url.endsWith('/manifest.webmanifest'), 'manifest url ' + manifest.url)
   assert.deepEqual(manifest.errors, [], 'manifest errors')
   const parsed = JSON.parse(manifest.data)
-  assert.equal(parsed.name, 'Iron Ascent')
+  assert.equal(parsed.name, 'Invincible Ascent')
   assert.equal(parsed.display, 'standalone')
   const install = await cdp.send('Page.getInstallabilityErrors')
   // Playwright contexts are incognito, which Chromium reports separately
@@ -98,7 +98,7 @@ try {
   await context.setOffline(true)
   await page.reload({ waitUntil: 'load', timeout: 60000 })
   await page.waitForSelector('body[data-mode=home] #start:enabled', { timeout: 45000 })
-  assert.equal(await page.title(), 'Iron Ascent')
+  assert.equal(await page.title(), 'Invincible Ascent')
   await page.screenshot({ path: join(out, 'mobile-offline.jpg'), quality: 92 })
   console.log('Offline launch OK', await page.locator('.brand').innerText())
   await context.setOffline(false)

@@ -1,7 +1,7 @@
 // Iron Ascent service worker. The game ships as one self-contained HTML file,
 // so keeping that document plus the manifest, icons and shell files in Cache
 // Storage is enough to launch the installed app with no network at all.
-const CACHE = 'iron-ascent-v1'
+const CACHE = 'iron-ascent-v2'
 const SHELL = [
   // The whole game is this single document; caching it during install makes
   // the very first offline launch work without a prior online reload.
@@ -13,10 +13,15 @@ const SHELL = [
   './icons/apple-touch-icon.png'
 ]
 
+async function cacheShell() {
+  const cache = await caches.open(CACHE)
+  // Bypass the browser HTTP cache while installing so a redeploy replaces an
+  // older cached copy immediately.
+  await cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())
-  )
+  event.waitUntil(cacheShell().then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', event => {
@@ -37,7 +42,7 @@ self.addEventListener('fetch', event => {
   // launch; the last good document is kept for offline launches.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone()

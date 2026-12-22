@@ -277,7 +277,13 @@
   }
   // Offline shell for the installed app. Only meaningful over http(s).
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-    addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}))
+    const hadController=!!navigator.serviceWorker.controller
+    let reloading=false
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(hadController&&!reloading){reloading=true;location.reload()}
+    })
+    addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+      .then(reg=>reg.update()).catch(()=>{}))
   }
 }
 </script></body></html>

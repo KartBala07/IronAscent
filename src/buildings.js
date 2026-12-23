@@ -933,7 +933,7 @@ function fracture(t) {
   index.array.fill(0,t.start,end);
   index.addUpdateRange(t.start,end-t.start);index.needsUpdate=true;
 }
-function checkSupport(t) {
+function checkSupport(t, forceFloor=-1) {
   const {grid,nx,nz}=t, n=grid.length, plane=nx*nz;
   const queue=new Int32Array(n);
   let head=0,tail=0,cut=n;
@@ -941,7 +941,7 @@ function checkSupport(t) {
   outer:for(const {y,end,p} of t.layers) for(let f=y;f<end;f++) {
     let count=0;
     for(let i=f*plane;i<(f+1)*plane;i++)count+=grid[i];
-    if(count<(nx-2*p)*(nz-2*p)*.19){ cut=f*plane;break outer; }
+    if(f===forceFloor||count<(nx-2*p)*(nz-2*p)*.19){ cut=f*plane;break outer; }
   }
   function visit(i) {if(grid[i]===1){grid[i]=2;queue[tail++]=i}}
   if(cut>0) for(let i=0;i<plane;i++)visit(i);
@@ -1995,7 +1995,7 @@ export function createBuildings(scene,lots) {
     return {point:origin.clone().addScaledVector(dir,distance),normal,distance,id,building:true,moving};
   }
   let damageCost=0;
-  function damage(point,radius,dir,pulse=null,continuous=false) {
+  function damage(point,radius,dir,pulse=null,continuous=false,impulse=null) {
     if(!(radius>0))return 0;
     const begin=performance.now();
     traces.clearNear(point,radius);
@@ -2018,6 +2018,10 @@ export function createBuildings(scene,lots) {
       if(pending.has(t))startDrop(t);
       if(surfaces.has(t))finishFields(t);
       const pristine=!t.grid;
+      // A high-speed flight breach shears the struck storey: the floors above
+      // it lose their load path and drop under gravity (assemble/collapse).
+      const ram=!!impulse&&!pulse&&!continuous&&!isDeck(t)&&t.floors>=3
+        &&t.id===impulse.id&&impulse.speed>=24;
       // A deep, wide breach shears through the loaded floor band.
       // Keep the material above the opening for the fall instead of
       // vaporising an entire hotel or a quarter of a tall tower.
@@ -2081,7 +2085,8 @@ export function createBuildings(scene,lots) {
       let detached=false;
       if(lost) {
         const held=new Set(intact.filter(p=>!p.gone))
-        const {loose,count,roof}=checkSupport(t);
+        const forceFloor=ram&&bays>=2?clamp(floor(y/4),0,max(0,t.floors-2)):-1;
+        const {loose,count,roof}=checkSupport(t,forceFloor);
         for(const part of intact)if(part.gone){
           if(held.has(part)&&roof.some(a=>a.kind===part.kind&&a.b[0]===part.b[0]&&a.b[2]===part.b[2]))continue
           detach(t,part)
@@ -2434,6 +2439,22 @@ export function createBuildings(scene,lots) {
     field.flush();borough.sync();
     return dust.update(dt)||moved||refined||heavy||built;
   }
+  // A hero flying into a facade at speed punches a ragged tunnel and fails
+  // the struck storey, so the upper floors cascade down with the debris.
+  function breach(point,dir,speed,targetId=null) {
+    const d=dir.clone().setY(dir.y*.35);
+    if(d.lengthSq()<1e-6)d.set(0,0,-1);
+    d.normalize()
+    const radius=clamp(3.4+speed*.115,4.2,15);
+    const id=targetId??nearby(point,radius)[0]?.id??null;
+    let removed=damage(point,radius,d,null,false,{id,speed});
+    if(removed){
+      const depth=radius*(speed>=45?.9:.66);
+      removed+=damage(point.clone().addScaledVector(d,depth),radius*.7,d,null,false);
+      if(speed>=58)removed+=damage(point.clone().addScaledVector(d,depth+radius*.55),radius*.54,d,null,false);
+    }
+    return {removed,radius};
+  }
   function reset() {
     for(const t of changed) {
       const index=t.chunk.geometry.index;
@@ -2462,5 +2483,5 @@ export function createBuildings(scene,lots) {
     if(!face||face.id!==hit.id||face.moving||face.normal.dot(hit.normal)<.96)return false;
     return traces.scuff(face,speed);
   }
-  return {ray,damage,update,reset,dispose,scuff,stats,get backlog(){return {surfaces:surfaces.size,pending:pending.size,detail:detailing.size}},hardware:hardware.stats,get damagedArea(){return stats.area}};
+  return {ray,damage,breach,update,reset,dispose,scuff,stats,get backlog(){return {surfaces:surfaces.size,pending:pending.size,detail:detailing.size}},hardware:hardware.stats,get damagedArea(){return stats.area}};
 }

@@ -4,6 +4,7 @@ import {createHero} from '../src/hero.js'
 import {suits,finishes} from '../src/suits.js'
 
 assert.equal(suits.length,27)
+for(const name of ['Invincible','Atom Eve','Iron Man','Omni-Man'])assert.ok(suits.some(s=>s.title===name),'missing hero suit '+name)
 assert.equal(finishes.length,suits.length)
 for(const kit of suits){
   assert(kit.title&&kit.spec)

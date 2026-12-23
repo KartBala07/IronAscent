@@ -14,6 +14,7 @@ The game uses native ES modules and Three.js. The version suffix in a file name 
 | [touch33.js](../src/touch33.js) · [gamepad32.js](../src/gamepad32.js) | Touch and controller input |
 | [pedestrians.js](../src/pedestrians.js) · [mind37.js](../src/mind37.js) | Street crowd, per-person recurrent neural controller and acts |
 | [crime37.js](../src/crime37.js) | Wanted heat, open-world gangs, police units and pursuit |
+| [breach38.js](../src/breach38.js) | High-speed flight breach FX: glass shards, bent beams, dust cascade |
 | [build.mjs](../scripts/build.mjs) · [embed19.mjs](../scripts/embed19.mjs) | Bundle JavaScript, embed [models](../models/README.md), fonts, textures and notices |
 
 For the reasoning behind these systems and ways to reuse them, see [Design decisions](DECISIONS.md).
@@ -67,6 +68,10 @@ The [font helper](../scripts/fonts.mjs) reads the installed WOFF2 files. The gam
 ### Open world and crime layer
 
 `#openworld` on the home screen enters the free-roam city with the existing street gangs active as villains. `crowd.strike()` / `crowd.down()` in `pedestrians.js` apply damage to residents (each carrying `hp`, `maxhp`, a topple pose and a frozen dead state), break their chats and leave the rest of the crowd simulation running. `main.js` reports hits to the `crime37.js` heat model: hurting or killing residents raises assault/homicide heat, and destroyed buildings report through the same `report('building', …)` pathway. Heat maps to wanted stars through `STAR=[.7,1.9,3.4,5.0,7.0]`; at higher stars `crime.update()` spawns out-of-sight cruisers, drones and a gunship that chase, steer around obstacles, fire with spread/lead and take damage from the same blast and pulse paths (`crime.ray`, `crime.damage`). Losing line of sight cools heat and drives units to withdraw. `test/world37.mjs` checks the damage/heat model, and `test/openworld37.mjs` checks open-world launch, live pulse fire, wanted HUD, police pursuit/shots, destroyable officers, building-raze heat and escape/menu reset in Chromium.
+
+### High-speed flight breaches
+
+Flying into a facade at 24 m/s or faster calls `blocks.breach()` from the contact solver in `main.js` instead of a friction scrape. The buildings system carves a ragged spherical tunnel along the flight line and forces the struck storey's support cut (`checkSupport(t, forceFloor)`), so the upper floors enter the normal `assemble`/`moveTower`/`collapse` pipeline and drop under gravity with rigid-body tilt, floor pressure, dust jets and rubble. `src/breach38.js` supplies the loose material: instanced glass shards that shatter outward, fall ballistically, bounce and settle on the street, and orange-brown steel beam ends that sag around a damped plastic hinge; `aftermath.js` adds outward-blown concrete dust plumes, splinters and a sustained shed cascade. The pilot keeps part of the inward momentum for a short breach drive (~0.6 s) so interior walls can also be drilled through. Slower contacts still scrape and allow wall kicks. `test/breach38.mjs` verifies the collapse, pass-through, shard/beam counts and that a low-speed bump stays harmless.
 
 The release folder `dist/` also contains the PWA shell (`manifest.webmanifest`, `sw.js`, `icons/`) copied from [site](../site/), so any static host — including the `gh-pages` branch used for GitHub Pages — can serve the game as an installable, offline-capable app. The service worker precaches the single HTML document plus the shell and serves navigations network-first with a cached fallback. `test/pwa37.mjs` verifies installability, the cached shell, touch controls at phone size and an offline relaunch.
 

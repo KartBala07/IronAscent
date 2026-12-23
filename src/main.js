@@ -33,6 +33,7 @@ import {prepare19} from './assets19.js'
 import {hangar} from './hangar.js'
 import {createCrowd} from './pedestrians.js'
 import {createCrime} from './crime37.js'
+import {createBreachFX} from './breach38.js'
 const V=T.Vector3,clamp=T.MathUtils.clamp,by=id=>document.getElementById(id)
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k))
 const up=new V(0,1,0),down=new V(0,-1,0)
@@ -63,6 +64,7 @@ async function launch(){
  // Direct keyboard/gamepad actions retain the normal init path.
  by('menu').addEventListener('pointerdown',()=>sound.init(),{once:true,passive:true})
  const debris=aftermath(scene,land,blocks,sound,city)
+ const breachFX=createBreachFX(scene,land)
  const crowd=createCrowd(scene,city),aero=maneuvers(scene,sound),bay=hangar(scene,hero,suits)
  function alarm(p,r){pier.alarm(p,r);return crowd.alarm(p,r)}
  scene.userData.alarm=alarm
@@ -111,6 +113,9 @@ async function launch(){
  let glideAge=2,glidePose=0,glideSide=1,glidePrep=0,rollPulse=false,scuff=0,rollView=0
  let landing=0,braking=0,lastSpeed=0,strafe=0,kneel=0,dropView=2,impactAge=2,flare=0,plantView=0
  let rupture=null,ruptureCD=0,stutter=0,sprint=0,gripTravel=0
+ const breachSheds=[]
+ let breachDrive=0
+ const randAngle=k=>k*2.39996+(Math.random()-.5)*.9
  const heading=new V(),lateral=new V()
  const gear=equipment({scene,hero,pos,vel,eye,camera,trace,heading,notify,fx,sound,
    recharge:inc=>{power=Math.min(1,power+inc)}})
@@ -316,7 +321,7 @@ async function launch(){
    aim=fire=glare=shake=ramDelay=0
    glideAge=2;glidePrep=glidePose=rollView=scuff=0;glideSide=1;rollPulse=false
    landing=braking=lastSpeed=strafe=kneel=flare=plantView=0;dropView=impactAge=2
-   aero.reset();hoverView=0;wasBoost=false;fx.clear();notice=0;by('status').textContent=''
+   aero.reset();hoverView=0;wasBoost=false;fx.clear();breachFX.reset();breachSheds.length=0;breachDrive=0;notice=0;by('status').textContent=''
  }
  function reset(jump=true,patrol=actions.incidents.active,invade=invasion.active){
    if(invasion.active)invasion.reset()
@@ -857,13 +862,75 @@ async function launch(){
          if(acro.name&&Math.abs(n.y)>.39)acro.cancel()
          if(Math.abs(n.y)<.64){
            aero.collide()
-           if(-into>8&&ramDelay<=0){
-             if(impact.building)blocks.scuff?.(impact,-into,.38)
-             fx.scuff(impact.point,v)
-             sound.impact(false,'scrape')
-             shake=Math.max(shake,Math.min(.11,-into*.0014))
-             ramDelay=.37;braceTimer=.191
-             vel.addScaledVector(n,Math.min(-into*.13,9))
+           const hard=-into
+           if(hard>8&&ramDelay<=0){
+             let breached=false
+             if(hard>=24&&impact.building&&!diving&&impact.id!=null){
+               // High-speed flight breach: carve a ragged tunnel through the
+               // facade, fail the struck storey and let the floors above drop.
+               const hdir=vel.clone().normalize()
+               const flat=new V(hdir.x,0,hdir.z)
+               if(flat.lengthSq()<1e-4)flat.set(0,0,-1)
+               flat.normalize()
+               const center=new V(pos.x,pos.y+1.05,pos.z).addScaledVector(flat,.95)
+               const surface=new V(pos.x,pos.y+1.0,pos.z).addScaledVector(flat,-.12)
+               const out=blocks.breach(center,flat,hard,impact.id)
+               if(out.removed>0){
+                 hitCount+=out.removed;view.shadow()
+                 crime?.report('building',out.removed)
+                 alarm(center,26+out.radius*2.2)
+                 const bloom=1.05+.7*out.radius/9
+                 debris.breach(surface,flat,bloom)
+                 debris.hit(surface,flat.clone().negate(),1.3+out.radius*.09,true)
+                 debris.shed(surface.clone().addScaledVector(flat,-.5),flat.clone().negate(),1.25+out.radius*.09)
+                 breachFX.impact(surface,flat,out.radius,hard)
+                 fx.shatter(surface.clone().addScaledVector(flat,.2),flat.clone().negate())
+                 sound.impact(true);sound.collapse(clamp(out.radius/8,.4,1.55))
+                 shake=Math.max(shake,.24)
+                 // The wall gives way instead of acting like a trampoline:
+                 // keep most of the inward momentum so the pass continues.
+                 const keep=clamp(.64-hard*.0032,.32,.58)
+                 vel.addScaledVector(n,into*keep)
+                 // Loose glass, dust and concrete keep shedding from the rim.
+                 const sideV=new V().crossVectors(flat,up)
+                 if(sideV.lengthSq()<1e-4)sideV.set(1,0,0)
+                 sideV.normalize()
+                 const upV=new V().crossVectors(sideV,flat).normalize()
+                 const falling=new V(0,-.7,0)
+                 for(let k=0;k<16;k++){
+                   const a=randAngle(k), rr=out.radius*(.25+.55*Math.random())
+                   const q=surface.clone().addScaledVector(flat,-.35+Math.random()*.9)
+                     .addScaledVector(sideV,Math.cos(a)*rr).addScaledVector(upV,Math.sin(a)*rr*.9+.4)
+                   breachSheds.push({at:.08+k*.15+Math.random()*.06,p:q,dir:falling,power:.65+Math.random()*.55+out.radius*.04})
+                 }
+                 for(let k=0;k<5;k++)breachSheds.push({at:.15+k*.42,p:surface.clone().addScaledVector(flat,-.75+k*.12),dir:flat,power:.95-k*.12,bloom:true})
+                 ramDelay=.46;braceTimer=.11;breached=true;breachDrive=.62
+               }
+             }else if(breachDrive>0&&hard>4&&impact.building&&impact.id!=null){
+               // Keep drilling through interior walls and falling floors while
+               // the breach run carries the pilot through the building.
+               const flat=new V(v.x,0,v.z)
+               if(flat.lengthSq()<1e-4)flat.set(0,0,-1)
+               flat.normalize()
+               const center=new V(pos.x,pos.y+1.05,pos.z).addScaledVector(flat,.78)
+               const drill=4.3
+               const rem=blocks.damage(center,drill,flat,null,false)
+               if(rem){
+                 hitCount+=rem;view.shadow();crime?.report('building',rem)
+                 debris.hit(center,flat.clone().negate(),1.02,true)
+                 breachFX.impact(center,flat,drill,hard*.8)
+               }
+               vel.addScaledVector(n,into*.6)
+               shake=Math.max(shake,.1);sound.impact(false,'scrape')
+             }
+             if(!breached){
+               if(impact.building)blocks.scuff?.(impact,-into,.38)
+               fx.scuff(impact.point,v)
+               sound.impact(false,'scrape')
+               shake=Math.max(shake,Math.min(.11,-into*.0014))
+               ramDelay=.37;braceTimer=.191
+               vel.addScaledVector(n,Math.min(-into*.13,9))
+             }
            }
            wallKick(side)
          }
@@ -976,7 +1043,7 @@ async function launch(){
    const trim=braced||wingCarry
    braking=damp(braking,trim?0:clamp((lastSpeed-current)/dt/160,0,1),trim?24:7,dt)
    strafe=damp(strafe,side,9,dt);lastSpeed=current
-   shotDelay-=dt;ramDelay-=dt;shockCD-=dt;ramTargetCD-=dt
+   shotDelay-=dt;ramDelay-=dt;shockCD-=dt;ramTargetCD-=dt;breachDrive=Math.max(0,breachDrive-dt)
    if(burning&&actions.incidents.active&&ramTargetCD<=0&&current>33){
      const n=actions.incidents.area(eye(),2.15,78*kit.damage,heading,'ram')
      if(n){ramTargetCD=.23;fx.wave(eye(),3.2);sound.combat('hit');shake=.13}
@@ -1437,6 +1504,11 @@ async function launch(){
      crowd.update(dt,pos,land.ground);pier.drawGuests(pos,camera)
      if(blocks.update(dt))view.shadow()
      stats.update(dt,flying,landed,port.carry)
+     if(breachSheds.length)for(let i=breachSheds.length-1;i>=0;i--){
+       const q=breachSheds[i];q.at-=dt
+       if(q.at<=0){if(q.bloom)debris.breach(q.p,q.dir,q.power);else debris.shed(q.p,q.dir,q.power);breachSheds.splice(i,1)}
+     }
+     breachFX.update(dt)
      debris.update(dt,camera)
      sound.update(flying,vel.length(),boost,mode==='play',{spill:works30.flood.open?Math.max(0,1-Math.hypot(pos.x-858,pos.z+1116)/260):0,laser:rmb&&suit!==26&&actions.canFire,pulse:lmb&&!rmb&&actions.canFire,flame:actions.state.action==='flame',stride:hero.stridePhase,drift:aero.drift,dive:+diving,roll:aero.roll,turn,grounded:landed,suit,altitude:pos.y,action:actions.state.action,vertical:vel.y,charge:Math.max(deckLoad,Math.min(1,preload/.105)),cover:roofTone,glide:wingCarry,runway:launchAssist&&pressed('ShiftLeft','ShiftRight')&&pressed('KeyW')})
      sound.siren?.(mode==='play'&&crime.enabled&&!invasion.active?crime.level:0)
@@ -1445,7 +1517,7 @@ async function launch(){
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,crime,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,crime,menu,land,blocks,debris,breachFX,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }

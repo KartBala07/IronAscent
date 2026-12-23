@@ -36,7 +36,7 @@ function haze(scene,land){
    float c=cos(params.x),s=sin(params.x);uv0=position.xy;par=params;dist=-center.z;
    // Limit screen coverage as we pass through a puff. A larger puff
    // needs to thin out further from the eye than a small one does.
-   visibility=smoothstep(.57,1.92,dist/max(1.,cloud.w));
+   visibility=smoothstep(.32,1.52,dist/max(1.,cloud.w));
    vec2 offset=mat2(c,s,-s,c)*position.xy;
    vec2 stretch=(modelViewMatrix*vec4(dustAxis.x,0.,dustAxis.y,0.)).xy;
    center.xy+=(offset+stretch*dot(offset,stretch))*cloud.w;
@@ -205,20 +205,42 @@ export function aftermath(scene,land,blocks,audio,city){
    if(flames.length>=14)flames.splice(3,1)
    flames.push({p,vehicle,scale,life:6+rand()*8,seed:rand()*4,next:0})
  }
- // A fast pass through a facade blows the dust away from the pilot.
- // Keep the line of sight clear, and leave broken glass rather than fire.
- function breach(p,d){
-   const side=new V(d.z,0,-d.x)
-   if(side.lengthSq()<.05)side.set(1,0,0)
-   side.normalize()
-   const top=new V().crossVectors(d,side)
-   for(let j=0;j<8;j++){
-     const a=j*.785398+spin()*.35
+ // A fast pass through a facade blows the dust away from the pilot, then
+ // leaves a billowing bloom of concrete powder, splinters and glass chips.
+ // Keep the line of sight clear and leave broken material rather than fire.
+ function breach(p,d,intensity=1){
+   const scale=clamp(intensity,.65,3.2)
+   const flat=d.clone().setY(0)
+   if(flat.lengthSq()<.04)flat.set(0,0,-1)
+   flat.normalize()
+   const side=new V(flat.z,0,-flat.x)
+   const top=new V().crossVectors(flat,side).cross(flat)
+   if(top.lengthSq()<.04)top.set(0,1,0)
+   top.normalize()
+   const puffs=Math.round(13*scale)
+   for(let j=0;j<puffs;j++){
+     const a=j*6.283/puffs+spin()*.33
+     const r=.9+rand()*2.2
      const edge=side.clone().multiplyScalar(Math.cos(a)).addScaledVector(top,Math.sin(a))
-     const start=p.clone().addScaledVector(edge,2.1+rand()*.84)
-     const v=edge.clone().multiplyScalar(5+rand()*5).addScaledVector(d,7+rand()*15)
-     cloud.add(start,v,1.7+rand()*2.2,.43+rand()*.42,.16,.43)
-     scatter(start,edge,.49,4,false)
+     const start=p.clone().addScaledVector(edge,r).addScaledVector(flat,spin()*1.6)
+     const speed=4.2+rand()*5.2+scale*1.8
+     const v=edge.clone().multiplyScalar(speed)
+       .addScaledVector(flat,-(1.8+rand()*4.2+scale*1.5))
+     v.y+=.5+rand()*3.1
+     cloud.add(start,v,1.35+rand()*1.85*scale,2.1+rand()*2.3,rand()*.17,.6)
+   }
+   // Heavy fragments punch through both faces; light debris hangs longer.
+   scatter(p.clone().addScaledVector(flat,-.4),flat.clone().negate(),.75+.22*scale,Math.ceil(12*scale),false)
+   scatter(p.clone().addScaledVector(flat,.55),flat,.66+.2*scale,Math.ceil(11*scale),false)
+ }
+ // Debris shed from a torn slab edge in the seconds after the breach.
+ function shed(p,n,intensity=1){
+   const scale=clamp(intensity,.5,2.6)
+   scatter(p,n,scale,Math.ceil(11*scale),scale>1.1)
+   for(let k=0;k<Math.ceil(3*scale);k++){
+     const start=p.clone().add(new V(spin()*.8,rand()*.6,spin()*.8))
+     const v=new V(spin()*2.2,-1.1+spin()*1.2,spin()*2.2).addScaledVector(n,1.4+rand()*2.4)
+     cloud.add(start,v,1.15+rand()*1.55*scale,1.9+rand()*2.1,rand()*.22,.5)
    }
  }
  function hit(p,n,intensity=1,force=false){
@@ -391,5 +413,5 @@ export function aftermath(scene,land,blocks,audio,city){
    index=mesh.count=recent.length=0;waterAt=landAt=last=-1;vents=6;shears=7
    live.length=flames.length=0;cloud.clear();lights.forEach(l=>l.intensity=0)
  }
- return {hit,breach,update,reset}
+ return {hit,breach,shed,update,reset}
 }

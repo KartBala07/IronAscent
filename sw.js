@@ -1,7 +1,7 @@
-// Invincible Ascent service worker. The game ships as one self-contained HTML file,
+// Iron Man: Ultron Protocol service worker. The game ships as one self-contained HTML file,
 // so keeping that document plus the manifest, icons and shell files in Cache
 // Storage is enough to launch the installed app with no network at all.
-const CACHE = 'invincible-ascent-v4'
+const CACHE = 'iron-man-ultron-protocol-v4'
 const SHELL = [
   // The whole game is this single document; caching it during install makes
   // the very first offline launch work without a prior online reload.

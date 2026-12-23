@@ -19,8 +19,8 @@ try{
  page.on('console',m=>{if(m.type()==='error'||/GL_INVALID_|GL_OUT_OF_MEMORY|GL_FRAMEBUFFER_/.test(m.text()))errors.push(m.text().slice(0,320))})
  page.on('pageerror',e=>errors.push(e.message.slice(0,320)))
  await page.addInitScript(()=>{let seed=19221;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)})
- const url=pathToFileURL(resolve('dist/InvincibleAscent.html')).href
- const file='dist/InvincibleAscent.html'
+ const url=pathToFileURL(resolve('dist/IronManUltronProtocol.html')).href
+ const file='dist/IronManUltronProtocol.html'
  const target=readFileSync(file)
  const network=await page.context().newCDPSession(page)
  let id

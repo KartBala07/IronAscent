@@ -35,7 +35,7 @@ try{
    return {id:hotel.id,front,x:hotel.x,top:hotel.top??hotel.floors*4,
      home:{title:document.title,suit:document.getElementById('suitName').textContent}}
  })
- assert.equal(init.home.title,'Invincible Ascent', 'game is branded Invincible Ascent')
+ assert.equal(init.home.title,'Iron Man: Ultron Protocol', 'game is branded Iron Man: Ultron Protocol')
 
  // 2. Fly at cruise/boost speed into the wall with real key input.
  await page.keyboard.down('w');await page.keyboard.down('Shift')

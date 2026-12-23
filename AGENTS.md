@@ -1,6 +1,6 @@
-# Working on Invincible Ascent (modified AEGIS)
+# Working on Iron Man: Ultron Protocol (modified AEGIS)
 
-Invincible Ascent is a modified version of AEGIS by Mnilax (see README and CREDITS for attribution). Use the [AEGIS developer skill](.agents/skills/aegis-dev/SKILL.md) as a plain Markdown guide or invoke `$aegis-dev` in a compatible client. No account, Blender installation or deployment credentials are needed to play or edit the JavaScript.
+Iron Man: Ultron Protocol is a modified version of AEGIS by Mnilax (see README and CREDITS for attribution). Use the [AEGIS developer skill](.agents/skills/aegis-dev/SKILL.md) as a plain Markdown guide or invoke `$aegis-dev` in a compatible client. No account, Blender installation or deployment credentials are needed to play or edit the JavaScript.
 
 - **Run the game** with Node.js 24 and npm. Use `npm run setup` once in a fresh checkout. Run `npm start` for http://127.0.0.1:4173/ and Motion Lab at `/lab`. Rebuild after source changes.
 - **Extend the city** using the [module map](docs/ENGINE.md) and [design decisions](docs/DECISIONS.md). Change `src/` or the appropriate generator. The HTML in `dist/` is generated. For model changes follow the [asset guide](models/README.md) and keep the manifest, exports and editable sources together.

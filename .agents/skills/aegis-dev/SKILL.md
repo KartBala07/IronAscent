@@ -13,7 +13,7 @@ Resolve paths from the target project, even when the skill was installed elsewhe
 
 ## Run or modify AEGIS
 
-Use Node.js 24 and npm. In a fresh checkout run `npm run setup` (clean lockfile install, build and verification). On a configured checkout use `npm run build` then `npm run check`. Start `npm start` for the local game on port 4173 and Motion Lab at `/lab`, or open `dist/InvincibleAscent.html` offline.
+Use Node.js 24 and npm. In a fresh checkout run `npm run setup` (clean lockfile install, build and verification). On a configured checkout use `npm run build` then `npm run check`. Start `npm start` for the local game on port 4173 and Motion Lab at `/lab`, or open `dist/IronManUltronProtocol.html` offline.
 
 Read the relevant part of `docs/DECISIONS.md` before changing a subsystem. Find the entry point and related tests in `docs/ENGINE.md` and the README. Edit source, rebuild, and exercise the behavior. Run `npm test` and, for visible changes, `npm run test:browser` with local Chrome or Chromium. Set STEEL_BROWSER to its absolute executable path when needed. A failing launch is distinct from a failed assertion.
 

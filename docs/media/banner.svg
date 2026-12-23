@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="288" viewBox="0 0 1280 288" role="img" aria-labelledby="name">
-  <title id="name">Invincible Ascent — a hero crossover merging AEGIS, Invincible Ascent and Swammy's Invincible Fan Game</title>
+  <title id="name">Iron Man: Ultron Protocol — a cinematic boss campaign built on the AEGIS engine</title>
   <defs>
     <linearGradient id="sky" x2="1" y2=".24">
       <stop stop-color="#081320"/><stop offset=".52" stop-color="#142941"/><stop offset=".83" stop-color="#314564"/><stop offset="1" stop-color="#131927"/>
@@ -10,7 +10,7 @@
     <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" stroke="#a9d8fa" fill="none" opacity=".11"/></pattern>
     <pattern id="glass" width="10" height="13" patternUnits="userSpaceOnUse"><path d="M2 1v7" stroke="#89c6e7" stroke-width="2" opacity=".25"/></pattern>
     <linearGradient id="titanium" x1="0" x2=".065" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#edf6ff"/><stop offset=".45" stop-color="#d5e4f0"/><stop offset="1" stop-color="#96b2ca"/></linearGradient>
-    <linearGradient id="hero" x1="0" x2=".06" y1="0" y2="1"><stop stop-color="#c8f4ff"/><stop offset=".44" stop-color="#66b6ff"/><stop offset=".45" stop-color="#3d8cff"/><stop offset="1" stop-color="#1b4fd1"/></linearGradient>
+    <linearGradient id="hero" x1="0" x2=".06" y1="0" y2="1"><stop stop-color="#ffd0bd"/><stop offset=".42" stop-color="#ff6238"/><stop offset=".45" stop-color="#e3251c"/><stop offset="1" stop-color="#8f0f12"/></linearGradient>
     <linearGradient id="amber" x1="0" x2=".07" y1="0" y2="1"><stop stop-color="#ffe29a"/><stop offset=".44" stop-color="#ffc559"/><stop offset=".45" stop-color="#ffb538"/><stop offset="1" stop-color="#f18622"/></linearGradient>
   </defs>
   <path fill="url(#sky)" d="M0 0H1280V288H0Z"/>
@@ -31,11 +31,11 @@
     <path fill="#95e5f7" stroke="none" d="M-35-9 0 30 35-9 0 41Z"/>
   </g>
   <g font-family="monospace" font-size="15" font-weight="bold" letter-spacing="3">
-    <text x="56" y="48" fill="#8feaff">AEGIS BY MNILAX &#160;×&#160; SWAMMY'S INVINCIBLE FAN GAME &#160;×&#160; KARTBALA07</text>
-    <text x="56" y="248" fill="#f9c265" letter-spacing="4">HEROIC FLIGHT &#160;/&#160; FREEFLOW COMBAT &#160;/&#160; LIVING NEURAL CROWD</text>
+    <text x="56" y="48" fill="#8feaff">AEGIS BY MNILAX &#160;/&#160; MODIFIED BY KARTBALA07</text>
+    <text x="56" y="248" fill="#f9c265" letter-spacing="4">CINEMATIC BOSS COMBAT &#160;/&#160; PARRY &amp; SLOW-MOTION &#160;/&#160; UNIBEAM FINISHER</text>
   </g>
   <g transform="translate(50 68)" font-family="Impact, 'Arial Narrow', 'Helvetica Neue', sans-serif" font-weight="bold">
-    <text x="0" y="112" font-size="94" letter-spacing="1" fill="url(#hero)">INVINCIBLE <tspan fill="url(#amber)" dx="8">ASCENT</tspan></text>
+    <text x="0" y="112" font-size="104" letter-spacing="2" fill="url(#hero)">IRON MAN <tspan fill="url(#amber)" dx="12" font-size="44" letter-spacing="7">ULTRON PROTOCOL</tspan></text>
   </g>
   <path d="M0 285h620l-5 3H0Z" fill="#fdb553"/><path d="M625 285h655v3H621Z" fill="#6cdeff"/>
 </svg>

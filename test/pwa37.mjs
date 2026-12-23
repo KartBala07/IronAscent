@@ -12,7 +12,7 @@ const out = resolve(process.env.AEGIS_TEST_OUT || 'artifacts/v34', 'pwa')
 mkdirSync(out, { recursive: true })
 const dist = resolve('dist')
 const types = { '.html': 'text/html; charset=utf-8', '.webmanifest': 'application/manifest+json', '.js': 'text/javascript', '.png': 'image/png' }
-const routes = { '/': 'InvincibleAscent.html', '/index.html': 'InvincibleAscent.html', '/manifest.webmanifest': 'manifest.webmanifest', '/sw.js': 'sw.js' }
+const routes = { '/': 'IronManUltronProtocol.html', '/index.html': 'IronManUltronProtocol.html', '/manifest.webmanifest': 'manifest.webmanifest', '/sw.js': 'sw.js' }
 const server = createServer((req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0])
   let name = routes[path]
@@ -56,7 +56,7 @@ try {
   assert(manifest.url.endsWith('/manifest.webmanifest'), 'manifest url ' + manifest.url)
   assert.deepEqual(manifest.errors, [], 'manifest errors')
   const parsed = JSON.parse(manifest.data)
-  assert.equal(parsed.name, 'Invincible Ascent')
+  assert.equal(parsed.name, 'Iron Man: Ultron Protocol')
   assert.equal(parsed.display, 'standalone')
   const install = await cdp.send('Page.getInstallabilityErrors')
   // Playwright contexts are incognito, which Chromium reports separately
@@ -64,7 +64,7 @@ try {
   const problems = install.installabilityErrors.filter(e => e.errorId !== 'in-incognito')
   console.log('Installability', install.installabilityErrors.map(e => e.errorId))
   assert.deepEqual(problems, [], 'installability errors')
-  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#0b1626')
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#1a0d0c')
   assert.equal(await page.locator('link[rel="apple-touch-icon"]').count(), 1)
   assert(await page.locator('#installApp').count() === 1, 'install button exists')
 
@@ -86,7 +86,7 @@ try {
     assert(cached.some(p => p.endsWith(name.replace(/^\//, ''))), 'not cached: ' + name)
 
   // Touch controls work on a phone-shaped viewport.
-  await page.locator('#start').tap()
+  await page.locator('#freeflight').tap()
   await page.waitForSelector('#touch33 [data-touch="Fire"]', { state: 'visible', timeout: 20000 })
   await page.screenshot({ path: join(out, 'mobile-play.jpg'), quality: 92 })
   const hud = await page.evaluate(() => document.body.dataset.mode)
@@ -98,7 +98,7 @@ try {
   await context.setOffline(true)
   await page.reload({ waitUntil: 'load', timeout: 60000 })
   await page.waitForSelector('body[data-mode=home] #start:enabled', { timeout: 45000 })
-  assert.equal(await page.title(), 'Invincible Ascent')
+  assert.equal(await page.title(), 'Iron Man: Ultron Protocol')
   await page.screenshot({ path: join(out, 'mobile-offline.jpg'), quality: 92 })
   console.log('Offline launch OK', await page.locator('.brand').innerText())
   await context.setOffline(false)

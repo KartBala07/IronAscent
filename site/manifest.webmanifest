@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Invincible Ascent",
-  "short_name": "Invincible Ascent",
-  "description": "Invincible Ascent — hero flight, freeflow brawl and open-world chaos in a destructible city with a living neural crowd.",
+  "name": "Iron Man: Ultron Protocol",
+  "short_name": "Iron Man",
+  "description": "Iron Man: Ultron Protocol — a cinematic third-person action-adventure against Ultron's robotic legion.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",
@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#07121f",
-  "theme_color": "#0b1626",
+  "background_color": "#0a0708",
+  "theme_color": "#1a0d0c",
   "categories": ["games", "entertainment"],
   "prefer_related_applications": false,
   "icons": [

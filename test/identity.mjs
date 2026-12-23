@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url'
 import {strict as assert} from 'node:assert'
 const out='test/v17/identity'
 mkdirSync(out,{recursive:true})
-const game='dist/InvincibleAscent.html',lab='dist/Motion Lab.html'
+const game='dist/IronManUltronProtocol.html',lab='dist/Motion Lab.html'
 const previous=process.argv[2]
 const url=f=>pathToFileURL(resolve(f)).href
 const browser=await chromium.launch({headless:true,executablePath:[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p)),args:['--enable-webgl','--enable-unsafe-swiftshader']})
@@ -55,19 +55,19 @@ try{
    await page.keyboard.press('Escape')
    console.log('PREVIOUS TOTALS OK',saved.run,saved.time)
  }else await playfile(game)
- await check('Invincible Ascent')
+ await check('Iron Man: Ultron Protocol')
  await snapshot('hangar')
  await page.click('#zoom')
  await page.waitForTimeout(780)
  await snapshot('inspect')
  await page.goto(url(lab))
  await page.waitForFunction(()=>document.querySelectorAll('#suit option').length===18)
- await check('Invincible Ascent / Motion Lab')
+ await check('Iron Man: Ultron Protocol / Motion Lab')
  await snapshot('lab')
  await page.click('header a')
  await page.waitForSelector('#start:enabled')
  assert.equal(page.url(),url(game))
- await check('Invincible Ascent')
+ await check('Iron Man: Ultron Protocol')
  assert.deepEqual(errors,[])
  console.log('INVINCIBLE ASCENT IDENTITY OK')
 }finally{await browser.close()}

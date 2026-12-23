@@ -10,7 +10,7 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const license = read('LICENSE', 'utf8').trim()
 const credits = ['https://github.com/Mnilax/aegis', 'https://x.com/mnilax']
-for (const file of ['dist/InvincibleAscent.html','dist/Motion Lab.html']) {
+for (const file of ['dist/IronManUltronProtocol.html','dist/Motion Lab.html']) {
   const page = read(file, 'utf8')
   assert(page.includes(license), file + ' missing license')
   for (const url of credits) assert(page.includes('href="' + url + '"'), file + ' missing credit link')
@@ -19,12 +19,12 @@ for (const file of ['dist/InvincibleAscent.html','dist/Motion Lab.html']) {
 }
 // Mobile-native shell: installable manifest, service worker and icons.
 {
-  const html = read('dist/InvincibleAscent.html', 'utf8')
+  const html = read('dist/IronManUltronProtocol.html', 'utf8')
   for (const marker of ['rel="manifest" href="manifest.webmanifest"', 'apple-touch-icon', 'apple-mobile-web-app-capable',
     'theme-color', 'id="installApp"', 'serviceWorker.register', 'beforeinstallprompt'])
     assert(html.includes(marker), 'missing PWA marker ' + marker)
   const manifest = JSON.parse(read('dist/manifest.webmanifest', 'utf8'))
-  assert.equal(manifest.name, 'Invincible Ascent')
+  assert.equal(manifest.name, 'Iron Man: Ultron Protocol')
   assert.equal(manifest.display, 'standalone')
   assert.equal(manifest.start_url, './')
   assert(manifest.icons.some(icon => icon.sizes === '192x192' && icon.purpose === 'any'))

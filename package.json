@@ -1,7 +1,7 @@
 {
-  "name": "invincible-ascent",
+  "name": "iron-man-ultron-protocol",
   "private": true,
-  "version": "0.36.0",
+  "version": "0.38.0",
   "type": "module",
   "scripts": {
     "setup": "npm ci --ignore-scripts --include=dev --no-audit --no-fund && npm run build && npm run check",
@@ -26,14 +26,14 @@
     "playwright-core": "^1.56.1"
   },
   "license": "SEE LICENSE IN LICENSE",
-  "description": "Invincible Ascent: a browser flight sandbox with destructible city blocks, modular suits, an invasion campaign and a per-pedestrian neural crowd. Modified from AEGIS by Mnilax.",
+  "description": "Iron Man: Ultron Protocol — a cinematic third-person action-adventure boss campaign against Ultron's robotic legion, built on the AEGIS engine by Mnilax.",
   "author": "Mnilax (https://x.com/mnilax)",
   "contributors": [
     "KartBala07 (https://github.com/KartBala07)"
   ],
-  "homepage": "https://kartbala07.github.io/InvincibleAscent/",
+  "homepage": "https://kartbala07.github.io/IronManUltronProtocol/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KartBala07/InvincibleAscent.git"
+    "url": "git+https://github.com/KartBala07/IronManUltronProtocol.git"
   }
 }

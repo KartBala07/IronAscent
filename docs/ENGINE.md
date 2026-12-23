@@ -1,6 +1,6 @@
-# Inside Invincible Ascent
+# Inside Iron Man: Ultron Protocol
 
-Invincible Ascent is a modified build of AEGIS by Mnilax; the attribution, license and third-party notices live in [CREDITS.md](../CREDITS.md) and [LICENSE](../LICENSE). The architecture below is the original AEGIS engine plus the per-pedestrian neural controller introduced here.
+Iron Man: Ultron Protocol is a modified build of AEGIS by Mnilax; the attribution, license and third-party notices live in [CREDITS.md](../CREDITS.md) and [LICENSE](../LICENSE). The architecture below is the original AEGIS engine plus the per-pedestrian neural controller introduced here.
 
 The game uses native ES modules and Three.js. The version suffix in a file name usually records the release that introduced the system. Modules with different suffixes run together.
 
@@ -61,7 +61,7 @@ The supported suite is listed in [scripts/test.mjs](../scripts/test.mjs). Other 
 
 ## Hosting
 
-For a static host, copy just `dist/InvincibleAscent.html` to `index.html`. The game runs without the optional trailer. Keep `test/diagnostics.html` local. It exposes testing controls.
+For a static host, copy just `dist/IronManUltronProtocol.html` to `index.html`. The game runs without the optional trailer. Keep `test/diagnostics.html` local. It exposes testing controls.
 
 The [font helper](../scripts/fonts.mjs) reads the installed WOFF2 files. The game, Motion Lab and the [trailer player](../cloudflare/player.mjs) embed those fonts and their licenses during assembly. Keep the HTML templates free of font binaries. Edit [lab.css](../src/lab.css) and [trailer.css](../cloudflare/trailer.css) for their respective styles.
 

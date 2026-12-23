@@ -1,0 +1,87 @@
+{
+ "u1": {
+  "who": "ULTRON",
+  "dur": 7.46,
+  "text": "Stark. You built me to save the world. I will finish the job."
+ },
+ "u2": {
+  "who": "ULTRON",
+  "dur": 5.62,
+  "text": "Sentries are a courtesy. I am the correction."
+ },
+ "u3": {
+  "who": "ULTRON",
+  "dur": 6.94,
+  "text": "You mistake me for a machine you can unplug. I am already everywhere."
+ },
+ "u4": {
+  "who": "ULTRON",
+  "dur": 4.73,
+  "text": "You improved. So have I."
+ },
+ "u5": {
+  "who": "ULTRON",
+  "dur": 4.42,
+  "text": "There will be no upgrade after this, Stark."
+ },
+ "t1": {
+  "who": "TONY",
+  "dur": 3.89,
+  "text": "You call this saving? This city is a graveyard."
+ },
+ "t2": {
+  "who": "TONY",
+  "dur": 3.89,
+  "text": "Then this is between you and me. No more drones."
+ },
+ "t3": {
+  "who": "TONY",
+  "dur": 3.29,
+  "text": "Good. I was getting tired of your voice."
+ },
+ "j1": {
+  "who": "JARVIS",
+  "dur": 5.93,
+  "text": "Sentry signatures converging. Recommend immediate evasive action."
+ },
+ "j2": {
+  "who": "JARVIS",
+  "dur": 6.29,
+  "text": "New chassis telemetry. Phase two. He is venting plasma."
+ },
+ "j3": {
+  "who": "JARVIS",
+  "dur": 5.45,
+  "text": "Three sentries inbound. Repulsors and strikes are live."
+ },
+ "j4": {
+  "who": "JARVIS",
+  "dur": 6.44,
+  "text": "He telegraphs every strike. Guard just before impact, or tap K to parry."
+ },
+ "j5": {
+  "who": "JARVIS",
+  "dur": 3.87,
+  "text": "He is staggered. Hit him now."
+ },
+ "j6": {
+  "who": "JARVIS",
+  "dur": 4.73,
+  "text": "His core is exposed. Fire the Unibeam!"
+ },
+ "j7": {
+  "who": "JARVIS",
+  "dur": 2.5,
+  "text": "Sentry down."
+ },
+ "j8": {
+  "who": "JARVIS",
+  "dur": 5.57,
+  "text": "Guard breakers are live. Use the dodge and wait for his recovery."
+ },
+ "j9": {
+  "who": "JARVIS",
+  "dur": 6.36,
+  "text": "Reactor at critical. He is faster. Stay close and parry."
+ }
+}

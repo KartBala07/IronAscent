@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="wordmark" viewBox="0 0 720 140" fill="none" stroke="none" role="img" aria-label="INVINCIBLE ASCENT">
-  <title>Invincible Ascent</title>
+<svg xmlns="http://www.w3.org/2000/svg" class="wordmark" viewBox="0 0 590 160" fill="none" stroke="none" role="img" aria-label="IRON MAN ULTRON PROTOCOL">
+  <title>Iron Man: Ultron Protocol</title>
   <defs>
-    <linearGradient id="hero" x1="0" x2=".06" y1="0" y2="1"><stop stop-color="#c8f4ff"/><stop offset=".44" stop-color="#66b6ff"/><stop offset=".45" stop-color="#3d8cff"/><stop offset="1" stop-color="#1b4fd1"/></linearGradient>
+    <linearGradient id="heroRed" x1="0" x2=".06" y1="0" y2="1"><stop stop-color="#ffd0bd"/><stop offset=".42" stop-color="#ff6238"/><stop offset=".45" stop-color="#e3251c"/><stop offset="1" stop-color="#8f0f12"/></linearGradient>
     <linearGradient id="gold" x1="0" x2=".07" y1="0" y2="1"><stop stop-color="#fff3a8"/><stop offset=".44" stop-color="#ffd64f"/><stop offset=".45" stop-color="#ffc42e"/><stop offset="1" stop-color="#e88a12"/></linearGradient>
   </defs>
   <g transform="translate(14 0) skewX(-7)">
-    <text x="0" y="112" font-family="Display, 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif" font-weight="800" font-size="96" letter-spacing="1" style="font-family:Display,'Barlow Condensed',Impact,'Arial Narrow',sans-serif;font-weight:800;letter-spacing:1px"><tspan fill="url(#hero)">INVINCIBLE</tspan><tspan fill="url(#gold)" dx="18">ASCENT</tspan></text>
+    <text x="0" y="110" font-family="Display, 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif" font-weight="800" font-size="118" letter-spacing="2" style="font-family:Display,'Barlow Condensed',Impact,'Arial Narrow',sans-serif;font-weight:800;letter-spacing:2px"><tspan fill="url(#heroRed)">IRON</tspan><tspan fill="url(#gold)" dx="20">MAN</tspan></text>
   </g>
+  <text x="30" y="148" font-family="Display, 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif" font-weight="700" font-size="21" letter-spacing="11" fill="#ffb85c" style="font-family:Display,'Barlow Condensed',Impact,'Arial Narrow',sans-serif;font-weight:700;letter-spacing:11px">ULTRON PROTOCOL</text>
 </svg>

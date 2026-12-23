@@ -15,7 +15,7 @@ const out=resolve('test/v19/bench'),viewport={width:1600,height:900}
 mkdirSync(out,{recursive:true})
 const files={
   baseline:{release:'test/v19/baseline-release.html',capture:'test/v19/baseline.html'},
-  candidate:{release:'dist/InvincibleAscent.html',capture:'test/diagnostics.html'}
+  candidate:{release:'dist/IronManUltronProtocol.html',capture:'test/diagnostics.html'}
 }
 const variants=mode==='both'?Object.keys(files):[mode]
 const executablePath=[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(x=>x&&existsSync(x))

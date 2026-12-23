@@ -40,7 +40,7 @@ try{
    tick(8)
  })
 
- await page.click('#start')
+ await page.click('#freeflight')
  await check('classic',()=>{
    p.view.weather.set('clear',true);tick(3)
    const heli=p.city.fleetStats.helicopters,a=c.stats().position[1]

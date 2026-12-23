@@ -333,3 +333,59 @@ body.overview #menu #inspect:active{cursor:grabbing}
 @keyframes wantedPop{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
 @media(max-width:700px){#wanted{font-size:16px;padding:4px 8px 4px 10px}#wanted .label{display:none}}
 .touch33 #wanted{top:var(--tt,9px);right:var(--tr,10px)}
+
+
+/* ---------- Ultron Protocol story HUD ---------- */
+#wanted{display:none!important}
+#storyHud{position:fixed;inset:0;z-index:7;pointer-events:none;font-family:Display,Impact,'Arial Narrow',sans-serif;color:#f4efe6}
+#storyHud[hidden]{display:none}
+#storyHud .storyBar{position:absolute;left:0;right:0;height:0;background:#030506;transition:height .35s ease;z-index:2}
+#storyHud .storyBar.top{top:0}
+#storyHud .storyBar.bottom{bottom:0}
+body.story-cinematic #storyHud .storyBar{height:8.5vh}
+#storyObjective{position:absolute;z-index:5;left:3vw;top:calc(2.4vh + env(safe-area-inset-top));max-width:34vw;padding:.65rem .95rem;background:linear-gradient(90deg,#0a0e13e6,#0a0e1380);border-left:3px solid #ffb24a;border-radius:0 6px 6px 0;text-shadow:0 2px 8px #000}
+#storyObjective small{display:block;font-size:clamp(9px,1vw,12px);letter-spacing:.22em;color:#ffbd62;margin-bottom:.2rem}
+#storyObjective strong{display:block;font-size:clamp(14px,1.55vw,20px);letter-spacing:.07em;text-transform:uppercase;line-height:1.15}
+#storyBoss{position:absolute;left:50%;top:calc(3.2vh + env(safe-area-inset-top));transform:translateX(-50%);width:min(58vw,760px);text-align:center;z-index:3}
+#storyBoss .bossTop{display:flex;align-items:baseline;justify-content:center;gap:1rem;text-shadow:0 2px 10px #000;margin-bottom:.35rem}
+#storyBoss .bossName{font-size:clamp(16px,2vw,26px);letter-spacing:.34em;color:#ffd9a0;font-weight:800}
+#storyBoss em{font-style:normal;font-size:clamp(8px,.95vw,11px);letter-spacing:.24em;color:#e26a4e;flex:1;text-align:left}
+#storyBoss b{font-size:clamp(12px,1.3vw,16px);color:#f7e6c9;min-width:3.2em;text-align:right}
+#storyBoss .bossTrack{position:relative;height:12px;border:1px solid #a36233;background:#0a0706c9;border-radius:3px;overflow:hidden;box-shadow:0 0 24px #000a,inset 0 0 12px #000}
+#storyBossFill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff2a16,#ff7a2d 55%,#ffd169);box-shadow:0 0 18px #ff5a2a;transform-origin:left center;transition:width .18s ease}
+#storyBoss .bossTrack span{position:absolute;top:0;bottom:0;width:2px;background:#000c}
+#storyBoss .bossTrack .p1{left:66%}#storyBoss .bossTrack .p2{left:33%}
+#storyDialog{position:absolute;left:50%;bottom:calc(9.5vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(74vw,880px);padding:1rem 1.45rem 1.05rem;background:linear-gradient(180deg,#05080bdc,#0a1016f2);border:1px solid #ffffff22;border-left:4px solid #ffb24a;border-radius:4px;box-shadow:0 18px 50px #000b;text-align:left}
+#storyDialog b{display:block;font-size:clamp(11px,1.1vw,15px);letter-spacing:.26em;color:#ffc568;margin-bottom:.35rem}
+#storyDialog p{margin:0;font-family:Oxanium,system-ui,sans-serif;font-weight:600;font-size:clamp(15px,1.65vw,22px);line-height:1.42;color:#f6f1e8;text-shadow:0 1px 3px #000}
+#storyDialog small{position:absolute;right:1rem;bottom:.45rem;font-size:10px;letter-spacing:.15em;color:#a99f90}
+#storyQte{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.65rem;padding:1.25rem 2.1rem;background:#07080bd9;border:1px solid #ffb24a88;border-radius:8px;box-shadow:0 0 60px #ff5a2a44,0 14px 50px #000d;animation:qtePulse .55s ease-in-out infinite alternate}
+#storyQte .qteKey{font-size:clamp(28px,4vw,54px);font-weight:800;letter-spacing:.08em;color:#fff;padding:.12em .55em;border:2px solid #ffd07a;border-radius:8px;background:linear-gradient(180deg,#ff9a3d,#c83716);box-shadow:0 4px 0 #6e1c08,0 0 30px #ff7a2a99;text-shadow:0 2px 0 #612008}
+#storyQte b{font-size:clamp(14px,1.8vw,22px);letter-spacing:.2em;color:#ffe5bd;text-shadow:0 2px 8px #000}
+#storyQte .qteTrack{width:min(42vw,360px);height:6px;background:#ffffff22;border-radius:3px;overflow:hidden}
+#storyQteFill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffb24a,#ff3b1e);transform-origin:left center}
+#storyPrompt{position:absolute;left:50%;bottom:calc(21vh + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:.85rem;padding:.7rem 1.25rem .7rem .8rem;background:#0a0808e8;border:1px solid #ffb24a;border-radius:5px;box-shadow:0 0 38px #ff5a2a55,0 10px 34px #000c;animation:qtePulse .7s ease-in-out infinite alternate}
+#storyPrompt kbd{font-family:Display,Impact,sans-serif;font-size:clamp(19px,2.3vw,30px);font-weight:800;color:#1a0c04;background:linear-gradient(180deg,#ffe29a,#ffb43b);padding:.08em .5em;border-radius:5px;box-shadow:0 3px 0 #8f551a}
+#storyPrompt span{font-size:clamp(13px,1.55vw,20px);letter-spacing:.2em;color:#ffe8c2;font-weight:700}
+#storyBanner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);text-align:center;text-shadow:0 4px 28px #000,0 0 46px #ff7a2a66;animation:bannerIn 2.4s ease both}
+#storyBanner small{display:block;font-size:clamp(11px,1.2vw,15px);letter-spacing:.42em;color:#ffbd62}
+#storyBanner strong{display:block;font-size:clamp(34px,5.6vw,78px);letter-spacing:.08em;color:#fff4e3;font-weight:800;line-height:1}
+#storyParry{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(1.25);font-size:clamp(38px,6vw,86px);font-weight:800;letter-spacing:.22em;color:#fff3d6;text-shadow:0 0 28px #ffb24a,0 0 70px #ff5a1e,0 4px 0 #7a2b0e;opacity:0;transition:opacity .08s ease,transform .22s ease}
+#storyParry.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#storyEnd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;background:radial-gradient(ellipse at center,#160b08e8,#020304f7 72%);pointer-events:auto;text-align:center;padding:4vh 5vw}
+#storyEnd small{font-size:clamp(10px,1.1vw,14px);letter-spacing:.4em;color:#ffb24a}
+#storyEnd h2{margin:0;font-size:clamp(38px,6.8vw,98px);letter-spacing:.08em;font-weight:800;color:#fff7ea;text-shadow:0 0 46px #ff5a2a88,0 4px 0 #43180b}
+#storyEnd p{margin:0;max-width:52ch;font-family:Oxanium,system-ui,sans-serif;font-size:clamp(13px,1.35vw,18px);line-height:1.55;color:#e8dfd2}
+#storyAgain{margin-top:1rem;pointer-events:auto;cursor:pointer;font-family:Display,Impact,sans-serif;font-size:clamp(16px,1.7vw,22px);letter-spacing:.16em;font-weight:800;color:#190d05;background:linear-gradient(180deg,#ffe29a,#ffb43b);border:0;border-radius:5px;padding:.7rem 1.7rem;box-shadow:0 4px 0 #8f551a,0 0 34px #ff8a3a55}
+#storyAgain:hover{filter:brightness(1.08)}
+@keyframes qtePulse{from{filter:brightness(1)}to{filter:brightness(1.16)}}
+@keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+body.story-active #hints,body.story-active #reticle{display:none!important}
+body.story-active #status{display:none}
+
+body.story-cinematic #storyObjective{top:calc(10vh + env(safe-area-inset-top))}
+body.story-cinematic #storyObjective,body.story-cinematic #storyBoss{opacity:0;pointer-events:none}
+#storyObjective,#storyBoss{transition:opacity .25s ease}
+body.story-cinematic #hud{opacity:0;pointer-events:none}
+body.story-active #hud #hints,body.story-active #coach{display:none!important}
+#hud{transition:opacity .25s ease}

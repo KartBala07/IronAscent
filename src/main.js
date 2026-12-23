@@ -33,6 +33,7 @@ import {prepare19} from './assets19.js'
 import {hangar} from './hangar.js'
 import {createCrowd} from './pedestrians.js'
 import {createCrime} from './crime37.js'
+import {createStory} from './story40.js'
 import {createBreachFX} from './breach38.js'
 const V=T.Vector3,clamp=T.MathUtils.clamp,by=id=>document.getElementById(id)
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k))
@@ -92,7 +93,8 @@ async function launch(){
  }
  let zoom=0,zoomTarget=0,displayYaw=2.76,grab=null,poseFlash=0
  const stepping=DEBUG&&location.hash==='#capture'
- const keys=new Set(),pressed=(...k)=>k.some(c=>keys.has(c))
+ let controlsLocked=false
+ const keys=new Set(),pressed=(...k)=>!controlsLocked&&k.some(c=>keys.has(c))
  const home=new V(0,78,324),pos=home.clone(),vel=new V()
  let mode='home',time=0,suit=0,yaw=0,pitch=-.066,turn=0,bank=0,flying=true,landed=false
  let lmb=false,rmb=false,boost=0,aim=0,fire=0,shotDelay=0,hand=0,shockCD=0,power=1,lockedOut=false
@@ -121,7 +123,7 @@ async function launch(){
    recharge:inc=>{power=Math.min(1,power+inc)}})
  const externalFight=()=>!!(deckFight?.active||invasion?.active&&!invasion.won)
  const actions=pilotActions({externalFight,externalRay:(...args)=>deckFight?.ray(...args),
-  externalTarget:(...args)=>invasion?.target(...args),threat:()=>!!crime?.active,scene,camera,fx,land,trace,sound,notify,alarm:scene.userData.alarm,interceptHit:gear.intercept,
+  externalTarget:(...args)=>invasion?.target(...args),threat:()=>!!(crime?.active||story?.threat),scene,camera,fx,land,trace,sound,notify,alarm:scene.userData.alarm,interceptHit:gear.intercept,
   city,hero,pos,vel,heading,lateral,eye,pressed,breakAt,debris,
   rebound:()=>flying&&!diving&&aero.spring(pos,vel,direction(yaw,0),true),
    kick:(amount,light,hold=0)=>{shake=Math.max(shake,amount);glare=Math.max(glare,light);stutter=Math.max(stutter,hold)},
@@ -132,17 +134,29 @@ async function launch(){
     if(document.pointerLockElement===canvas)document.exitPointerLock()
   }})
  crime=createCrime({scene,land,trace,fx,sound,notify,alarm:scene.userData.alarm,hurt:(n,d)=>actions.hurt(n,d),dead:()=>actions.dead})
+ crime.setActive(false)
+ function setLock(v){controlsLocked=!!v;if(controlsLocked)clearKeys()}
+ function placePlayer(x,z,yaw=0,dist=3.9,off=.92){
+   clearKeys();pos.set(x,land.ground(x,z)+.021,z);vel.setScalar(0);yaw=yaw;pitch=-.07
+   flying=false;landed=true;diving=false;acro.reset?.();aero.reset?.()
+   heading.copy(direction(yaw,pitch));lateral.set(Math.cos(yaw),0,-Math.sin(yaw))
+   camDist=dist;offset=off;stats.anchor?.();view.shadow?.()
+ }
+ const story=createStory({scene,camera,hero,pos,vel,heading,lateral,land,blocks,fx,debris,sound,actions,view,
+   setLighting,setWeather:(m)=>view.weather?.set?.(m,true),setLock,placePlayer,addShake:n=>{shake=Math.max(shake,n)}})
+ function startStory(){
+   if(mode==='boot')return
+   openWorld=false
+   play(false,true,false,false,false)
+   story.begin()
+ }
+ function restartStory(){story.stop();play(false,true,false,false,false);story.begin()}
+ story.setRestart(()=>restartStory())
+ story.preload()
  // Every world-space attack, blast and collapse passes through here for
  // civilians and police before the building damage is applied.
- function civilianAttack(point,radius,damage,dir,type='blast'){
-   if(mode!=='play'||!crime||pier.riding||actions.dead)return
-   const res=crowd.strike(point,radius,damage,dir,type)
-   if(res.hurt)crime.report('assault',res.hurt)
-   if(res.killed)crime.report('homicide',res.killed)
-   const cop=crime.strike(point,radius,damage,dir,type)
-   if(cop.hit)crime.report('cop',cop.hit)
-   if(cop.killed)crime.report('copKill',cop.killed)
- }
+ function civilianAttack(){return 0}
+
  const stats=createStats({pos,vel,city,actions,blocks,enabled:!stepping,click:()=>sound.click()})
  const acro=flightMoves(sound)
  let boostLift=0,flightAngle=0,roofTone=0
@@ -296,8 +310,6 @@ async function launch(){
    boom:(p,n,s)=>debris.hit(p,n,s),cue:name=>sound.combat(name)})
  function breakAt(p,r,d,continuous=false,source='',contact=null){
    alarm(p,27+r)
-   // People, officers and city damage share the same blast footprint.
-   if(!continuous||source!=='carrier')civilianAttack(p,r,30+r*4.2,d,source==='invasion'?'beam':'blast')
    const extra=(source==='carrier'?0:carrier.damage(p,r,d))+
      (source==='invasion'||!invasion.active?0:invasion.damage(p,r,d,contact))+
      (deckFight.active?deckFight.damage(p,r,d):0)
@@ -306,8 +318,6 @@ async function launch(){
    const n=blocks.damage(p,r,d,null,continuous)+objects+surface
    if(n){
      hitCount+=n;view.shadow()
-     // Razing a district brings heat independently of bystander injuries.
-     crime?.report('building',n)
    }
    return n+extra
  }
@@ -424,12 +434,13 @@ async function launch(){
  }
  function pause(){
    if(mode!=='play')return
+   if(story.active)story.silence?.()
    if(pier.riding)leaveRide()
    mode='pause';document.body.dataset.mode=mode;clearKeys();stats.flush()
    if(document.pointerLockElement===canvas)document.exitPointerLock()
    by('meridian').disabled=carrier.falling||carrier.wrecked||actions.dead
    by('meridian').querySelector('small').textContent=carrier.falling||carrier.wrecked?'Skyport down':'Visit the skyport'
-   by('restart').querySelector('span').textContent=invasion.active?'Restart invasion':'Restore city'
+   by('restart').querySelector('span').textContent=story.active?'Restart chapter':invasion.active?'Restart invasion':'Restore city'
    by('start').firstElementChild.textContent='Resume'
    by('start').querySelector('small').textContent='Continue playing'
    by('course').querySelector('small').textContent=course.active?'Leave the course':'Race the clock'
@@ -438,13 +449,14 @@ async function launch(){
  }
  function menu(){
    if(pier.riding)leaveRide()
+   if(story.active)story.stop()
    openWorld=false
    clearKeys();course.clear();actions.clear();reset(false)
    mode='home';document.body.dataset.mode=mode
    crime?.setActive(false);document.body.classList.remove('openworld','threat')
    manual.hide()
-   by('start').firstElementChild.textContent='Free flight'
-   by('start').querySelector('small').textContent='Heroic flight in the city'
+   by('start').firstElementChild.textContent='Story mode'
+   by('start').querySelector('small').textContent='Ultron Protocol'
    by('course').querySelector('small').textContent='Race the clock'
    by('course').querySelector('span').textContent='Gate run'
    scene.userData.speedLines=0;by('flash').style.opacity=0
@@ -473,7 +485,8 @@ async function launch(){
    by('sound').title=enabled?'Mute sound [M]':'Enable sound [M]'
    by('waves').setAttribute('d',enabled?'M15 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6')
  }
- by('start').onclick=()=>{if(mode==='home')openWorld=false;play()}
+ by('start').onclick=()=>{if(mode==='home'){startStory();return}play()}
+ by('freeflight').onclick=()=>{if(mode==='home')openWorld=false,play()}
  by('openworld').onclick=()=>{if(mode!=='home')return;openWorld=true;play(false,false,true)}
  by('pier').onclick=()=>{if(mode==='home'){openWorld=false;play();visitPier()}}
  function freeRoam(){return !actions.dead&&!course.active&&!(actions.incidents.active&&!openWorld)&&!invasion.active}
@@ -527,9 +540,9 @@ async function launch(){
    rideInfo();stats.anchor();sound.click();view.shadow()
  }
  by('patrol').onclick=()=>{if(mode==='home')openWorld=false;play(false,false,true)}
- by('retry').onclick=()=>play(false,true)
+ by('retry').onclick=()=>story.active?restartStory():play(false,true)
  by('course').onclick=()=>{if(course.active){course.clear();play()}else{if(mode==='home')openWorld=false;play(true)}}
- by('restart').onclick=()=>play(false,true)
+ by('restart').onclick=()=>story.active?restartStory():play(false,true)
  by('next').onclick=()=>setSuit(suit+1);by('prev').onclick=()=>setSuit(suit-1)
  by('hangar').onclick=menu
  function inspect(){
@@ -592,6 +605,7 @@ async function launch(){
      if(k==='KeyH'||k==='Escape'){e.preventDefault();manual.dismiss(k==='KeyH')}
      return
    }
+   if(mode==='play'&&story.active&&story.blocksKey(k)){e.preventDefault();return}
    if(pier.riding&&k!=='KeyM'&&k!=='KeyN'&&k!=='KeyO'){
      if(k==='Enter'||k==='Escape'){e.preventDefault();leaveRide()}
      else if(k==='KeyP')pause()
@@ -877,7 +891,6 @@ async function launch(){
                const out=blocks.breach(center,flat,hard,impact.id)
                if(out.removed>0){
                  hitCount+=out.removed;view.shadow()
-                 crime?.report('building',out.removed)
                  alarm(center,26+out.radius*2.2)
                  const bloom=1.05+.7*out.radius/9
                  debris.breach(surface,flat,bloom)
@@ -916,7 +929,7 @@ async function launch(){
                const drill=4.3
                const rem=blocks.damage(center,drill,flat,null,false)
                if(rem){
-                 hitCount+=rem;view.shadow();crime?.report('building',rem)
+                 hitCount+=rem;view.shadow()
                  debris.hit(center,flat.clone().negate(),1.02,true)
                  breachFX.impact(center,flat,drill,hard*.8)
                }
@@ -1271,34 +1284,30 @@ async function launch(){
      hand++;winding=queuedShot=false;shotDelay=.46
      return
    }
+   // Ultron's chassis and drones sit between the palm and the ruined city.
+   if(story.active&&story.threat){
+     const viewAxis=camera.getWorldDirection(new V())
+     const vTrace=trace(camera.position,viewAxis,680,0,true)
+     const reach=vTrace?.distance??680
+     const sh=story.shotTest(camera.position,viewAxis,reach)
+     if(sh){
+       const target=sh.point
+       if(laser)fx.laserTo(target);else if(rotary)projectiles.volley(a,target,sh.normal,kit.color,true,emitter);else fx.shot(a,target,false)
+       if(shotDelay>0)return
+       hand++;winding=queuedShot=false
+       if(rotary){sound.combat('cascade');fx.flash(a,kit.color,.54,.069)}else sound.shot(laser,(hand-1)%2,a.distanceTo(target))
+       story.shotApply(sh,(rotary?10:laser?9:16)*kit.damage,laser)
+       shotDelay=rotary?.073:laser?.092:.151
+       return
+     }
+   }
    let hit=actions.aimTrace(a,d,a.distanceTo(end)+.5,sight?.enemy?.09:0,true)
    // Keep the exact picked point on thin grazing surfaces even if the second
    // (wrist) ray rounds past it. Real cover in front of the wrist still wins.
    if(sight?.unit&&!hit)hit=sight
-   // Civilians and officers stand between the palm and the wall. A direct hit
-   // bypasses the rubble path so a tight beam stops on bodies, not concrete.
-   let person=null
-   if(!hit?.enemy&&mode==='play'&&crime){
-     const reach=hit?.distance??a.distanceTo(end)+.5
-     // Test the wrist trajectory and the camera view ray. Close targets sit
-     // under the reticle even when palm parallax would otherwise miss them.
-     const vd=camera.getWorldDirection(new V())
-     const vhit=trace(camera.position,vd,reach,0,true)
-     const vre=vhit?.distance??reach
-     const candidates=[
-       {kind:'ped',hit:crowd.ray(a,d,reach,.075)},
-       {kind:'cop',hit:crime.ray(a,d,reach,.05)},
-       {kind:'ped',hit:crowd.ray(camera.position,vd,vre,.075)},
-       {kind:'cop',hit:crime.ray(camera.position,vd,vre,.05)}
-     ].filter(c=>c.hit)
-     if(candidates.length){
-       candidates.sort((x,y)=>x.hit.point.distanceToSquared(camera.position)-y.hit.point.distanceToSquared(camera.position))
-       person=candidates[0]
-     }
-   }
-   const target=person?person.hit.point:hit?.point??end
+   const target=hit?.point??end
    if(laser)fx.laserTo(target)
-   else if(rotary)projectiles.volley(a,target,person?person.hit.normal:hit?.normal,kit.color,!!(hit||person),emitter)
+   else if(rotary)projectiles.volley(a,target,hit?.normal,kit.color,!!hit,emitter)
    else fx.shot(a,target,false)
    if(shotDelay>0)return
    hand++
@@ -1309,22 +1318,7 @@ async function launch(){
      sound.combat('cascade')
      fx.flash(a,kit.color,.54,.069)
    }else sound.shot(laser,(hand-1)%2,a.distanceTo(target))
-   if(person){
-     const dmg=(rotary?10:twin?38:laser?22:34)*kit.damage
-     const type=laser?'beam':'pulse'
-     if(person.kind==='ped'){
-       const res=crowd.strike(target,person.hit.person?.scale?1.05:.72,dmg,d,type)
-       if(res.hurt)crime.report('assault',res.hurt)
-       if(res.killed)crime.report('homicide',res.killed)
-     }else{
-       const res=crime.strike(target,.42,dmg,d,type)
-       if(res.hit)crime.report('cop',res.hit)
-       if(res.killed)crime.report('copKill',res.killed)
-     }
-     fx.hit(target,person.hit.normal,laser?.66:.9,laser);fx.flash(target,kit.color,1.05,.072);sound.combat('hit')
-     if(person.kind==='cop')sound.impact()
-     shake=Math.max(shake,laser?.011:.046)
-   }else if(hit?.enemy){
+   if(hit?.enemy){
      actions.incidents.damage(hit.enemy,(rotary?9:twin?50:laser?12:25)*kit.damage,d,laser?'beam':'pulse',target)
      fx.hit(target,hit.normal,.24);fx.flash(target,kit.color,1.05,.072);sound.combat('hit')
      shake=Math.max(shake,laser?.009:.044)
@@ -1389,7 +1383,7 @@ async function launch(){
      ()=>touch.enabled?[]:[deckFight.preflight(),...invasion.prepare()])
  }
  if(!stepping)preflight()
- by('start').disabled=false;by('start').firstElementChild.textContent='Free flight'
+ by('start').disabled=false;by('start').firstElementChild.textContent='Story mode'
  document.body.dataset.mode=mode
  function drawMeter(dt){
    if(meter.hidden)return
@@ -1419,7 +1413,7 @@ async function launch(){
    }
    // Motion is substepped at 60 Hz. Keep the time of slow frames, but
    // never integrate an entire background-tab suspension on return.
-   const dt=Math.min(.2,raw)*(stutter>0?.11:1)
+   const dt=Math.min(.2,raw)*(stutter>0?.11:1)*(mode==='play'&&story.timeScale<1?story.timeScale:1)
    if(mode==='play')stutter=Math.max(0,stutter-raw)
    if(mode!=='pause'){
      time+=dt
@@ -1456,6 +1450,7 @@ async function launch(){
          if(nearRides&&pier.separate(pos,vel))pos.y=Math.max(pos.y,land.ground(pos.x,pos.z)+.021)
          left-=step
        }
+       if(story.active)story.update(dt,Math.min(.2,raw))
        if(!actions.dead){
          deckFight.update(dt,pos)
          if(invasion.active)invasion.update(dt,pos)
@@ -1468,27 +1463,11 @@ async function launch(){
      }
      port.update(dt,pos,vel,flying,!flying&&landed)
      port.separate(pos,vel)
-     // Open-world police: heat cools when unseen; units spawn, orbit and fire.
      if(mode==='play'){
-       crime.setActive(!invasion.active&&!pier.riding&&!actions.dead)
-       if(crime.enabled)crime.update(dt,pos,vel)
-       document.body.classList.toggle('threat',!!crime.active&&!actions.incidents.active)
-       civilianRamCD-=dt
-       if(crime.enabled&&!actions.dead&&civilianRamCD<=0&&vel.lengthSq()>72&&pos.y<land.ground(pos.x,pos.z)+3.2){
-         const fast=vel.length(),dir=vel.clone().normalize()
-         const res=crowd.ram(pos,.42+.02*fast,Math.min(95,(fast-6)*4.4),dir)
-         if(res.hurt||res.killed){
-           civilianRamCD=.11
-           if(res.hurt)crime.report('assault',res.hurt)
-           if(res.killed)crime.report('homicide',res.killed)
-         }
-         const cop=crime.strike(pos,.8+.022*fast,Math.min(130,(fast-6)*5.2),dir,'ram')
-         if(cop.hit){civilianRamCD=.11;crime.report('cop',cop.hit)}
-         if(cop.killed)crime.report('copKill',cop.killed)
-       }
+       document.body.classList.toggle('threat',!!(story.threat||actions.incidents.active))
      }
      scene.userData.classicFlight=mode==='play'&&!invasion.active&&!course.active&&!(actions.incidents.active&&!openWorld)
-     pose(dt);cameraFrame(dt)
+     pose(dt);if(mode==='play'&&story.active&&story.cinematicActive)story.cameraFrame(dt);else cameraFrame(dt)
      if(mode==='play'){
        actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);hud(dt);rideInfo()
      }else{
@@ -1501,7 +1480,7 @@ async function launch(){
        crowd.alarm(pos,14);pier.alarm(pos,14);lastGust=time
      }
      city.update(dt,time,land.ground,pos,vel)
-     crowd.update(dt,pos,land.ground);pier.drawGuests(pos,camera)
+     if(!story.active)crowd.update(dt,pos,land.ground);pier.drawGuests(pos,camera)
      if(blocks.update(dt))view.shadow()
      stats.update(dt,flying,landed,port.carry)
      if(breachSheds.length)for(let i=breachSheds.length-1;i>=0;i--){
@@ -1511,13 +1490,12 @@ async function launch(){
      breachFX.update(dt)
      debris.update(dt,camera)
      sound.update(flying,vel.length(),boost,mode==='play',{spill:works30.flood.open?Math.max(0,1-Math.hypot(pos.x-858,pos.z+1116)/260):0,laser:rmb&&suit!==26&&actions.canFire,pulse:lmb&&!rmb&&actions.canFire,flame:actions.state.action==='flame',stride:hero.stridePhase,drift:aero.drift,dive:+diving,roll:aero.roll,turn,grounded:landed,suit,altitude:pos.y,action:actions.state.action,vertical:vel.y,charge:Math.max(deckLoad,Math.min(1,preload/.105)),cover:roofTone,glide:wingCarry,runway:launchAssist&&pressed('ShiftLeft','ShiftRight')&&pressed('KeyW')})
-     sound.siren?.(mode==='play'&&crime.enabled&&!invasion.active?crime.level:0)
      view.render(time,pos,Math.min(1,vel.length()/110),turn,vel)
    }
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,crime,menu,land,blocks,debris,breachFX,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,crime,story,menu,land,blocks,debris,breachFX,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }
